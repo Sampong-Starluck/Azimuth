@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:popt="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+
+    <BitmapImage x:Key="TrayIcon" UriSource="{ThemeFile 'Images/applogo.ico'}" RenderOptions.BitmapScalingMode="Fant" popt:Freeze="True"/>
+    <BitmapImage x:Key="TrayIconWhite" UriSource="{ThemeFile 'Images/applogo_black.ico'}" RenderOptions.BitmapScalingMode="Fant" popt:Freeze="True"/>
+    <BitmapImage x:Key="TrayIconBlack" UriSource="{ThemeFile 'Images/applogo_white.ico'}" RenderOptions.BitmapScalingMode="Fant" popt:Freeze="True"/>
+    <TextBlock x:Key="FullscreenModeIcon" Text="&#xe7f4;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+
+    <TextBlock x:Key="AddGameIcon" Text="&#xe710;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="UpdateDbIcon" Text="&#xe72c;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="AboutPlayniteIcon" Text="&#xe946;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="ExitIcon" Text="&#xef1d;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{DynamicResource TextBrushDarker}" FontWeight="Light"/>
+    <TextBlock x:Key="SettingsIcon" Text="&#xe713;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="AddonsIcon" Text="&#xe7b8;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="PlayIcon" Text="&#xe768;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="InstallIcon" Text="&#xe896;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="LinksIcon" Text="&#xe8a7;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="OpenFolderIcon" Text="&#xe8b7;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="InstallSizeIcon" Text="&#xef43;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="DesktopShortcutIcon" Text="&#xef20;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="AddFavoritesIcon" Text="&#xe735;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrushDarker}" FontWeight="Light"/>
+    <TextBlock x:Key="RemoveFavoritesIcon" Text="&#xe735;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrushDarker}" FontWeight="Light"/>
+    <TextBlock x:Key="HideIcon" Text="&#xed1a;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="UnHideIcon" Text="&#xe7b3;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="HdrIcon" Text="&#xeef2;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="EditGameIcon" Text="&#xe70f;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="RemoveGameIcon" Text="&#xe74d;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource WarningBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="DiceIcon" Text="&#xe8b1;" FontFamily="{DynamicResource MrIconFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="ManualIcon" Text="&#xead1;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{DynamicResource TextBrush}" FontWeight="Light"/>
+    <TextBlock x:Key="BackupIcon" Text="&#xeea5;" FontFamily="{DynamicResource FontIcoFont}" />
+    <TextBlock x:Key="RestoreBackupIcon" Text="&#xefd1;" FontFamily="{DynamicResource FontIcoFont}" />
+
+    <TextBlock x:Key="ClearTextIcon" Text="&#xe8bb;" FontFamily="{DynamicResource MrIconFont}"/>
+    <TextBlock x:Key="SearchTextIcon" Text="&#xe721;" FontFamily="{DynamicResource MrIconFont}" />
+
+    <TextBlock x:Key="SidebarLibraryIcon" Text="&#xe8f1;" FontFamily="{DynamicResource MrIconFont}"  FontWeight="ExtraLight"/>
+    <TextBlock x:Key="SidebarStatisticsIcon" Text="&#xe9d9;" FontFamily="{DynamicResource MrIconFont}"  FontWeight="ExtraLight"/>
+
+    <DataTemplate x:Key="ClearTextIconTemplate">
+        <TextBlock Text="&#xe8bb;" FontFamily="{DynamicResource MrIconFont}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="SearchTextIconTemplate">
+        <TextBlock Text="&#xe721;" FontFamily="{DynamicResource MrIconFont}" />
+    </DataTemplate>
+
+    <BitmapImage x:Key="PlayniteLogo" UriSource="{ThemeFile 'Images/applogo.png'}" popt:Freeze="True" />
+    <BitmapImage x:Key="DefaultGameIcon" UriSource="{ThemeFile 'Images/applogo_dark.png'}" popt:Freeze="True" />
+    <BitmapImage x:Key="DefaultGameCover" UriSource="{ThemeFile 'Images/custom_cover_background.png'}" popt:Freeze="True" />
+
+    <BitmapImage x:Key="PowerShellIcon" UriSource="{ThemeFile 'Images/powershell.ico'}" popt:Freeze="True" />
+    <BitmapImage x:Key="CsharpIcon" UriSource="{ThemeFile 'Images/csharp.ico'}" popt:Freeze="True" />
+</ResourceDictionary>

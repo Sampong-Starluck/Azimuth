@@ -1,0 +1,117 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <Style x:Key="WindowDesignStyle" TargetType="WindowBase">
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
+    </Style>
+
+    <Style x:Key="StandardWindowStyle" TargetType="WindowBase">
+        <Setter Property="Background" Value="{DynamicResource WindowBackgourndBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="40" CornerRadius="0" ResizeBorderThickness="4"
+                              NonClientFrameEdges ="None" UseAeroCaptionButtons="False" GlassFrameThickness="0"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type WindowBase}">
+                    <ControlTemplate.Resources>
+                        <sys:Boolean x:Key="True">True</sys:Boolean>
+
+                        <!-- 46x32 caption button; the icon is Segoe MDL2, hover is a soft fill -->
+                        <Style x:Key="MrCaptionButton" TargetType="Button">
+                            <Setter Property="OverridesDefaultStyle" Value="True" />
+                            <Setter Property="Width" Value="46" />
+                            <Setter Property="Height" Value="32" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+                            <Setter Property="FontFamily" Value="{DynamicResource MrIconFont}" />
+                            <Setter Property="FontSize" Value="10" />
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="PART_Back" Background="{TemplateBinding Background}">
+                                            <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}"
+                                                       FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="PART_Back" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <!-- close: #E81123 with a white icon on hover (fixed colours, as Windows uses) -->
+                        <Style x:Key="MrCloseButton" TargetType="Button" BasedOn="{StaticResource MrCaptionButton}">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="PART_Back" Background="{TemplateBinding Background}">
+                                            <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}"
+                                                       FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="PART_Back" Property="Background" Value="#E81123" />
+                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ControlTemplate.Resources>
+                    <AdornerDecorator>
+                        <Border x:Name="WindowBorder" BorderBrush="{DynamicResource PopupBorderBrush}" CornerRadius="0"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}">
+                            <DockPanel>
+                                <!-- 40px title row; the search window has its own 25px template in SearchView.xaml -->
+                                <DockPanel DockPanel.Dock="Top" LastChildFill="False" Height="40">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                        <Button Style="{StaticResource MrCaptionButton}" Content="&#xE921;" x:Name="PART_ButtonMinimize"/>
+                                        <Button Style="{StaticResource MrCaptionButton}" Content="&#xE922;" x:Name="PART_ButtonMaximize" />
+                                        <Button Style="{StaticResource MrCloseButton}" Content="&#xE8BB;" x:Name="PART_ButtonClose"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{TemplateBinding Title}" DockPanel.Dock="Left" Margin="12,0,0,0"
+                                               VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Style="{DynamicResource BaseTextBlockStyle}" x:Name="PART_TextTitle" />
+                                </DockPanel>
+                                <ContentPresenter />
+                            </DockPanel>
+                        </Border>
+                    </AdornerDecorator>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter Property="Content" Value="&#xE923;" TargetName="PART_ButtonMaximize"/>
+                            <Setter Property="Padding" Value="8" TargetName="WindowBorder"/>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding HasChildWindow, Mode=OneWay, RelativeSource={RelativeSource Self}, TargetNullValue=False}" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" TargetName="WindowBorder"/>
+                            <Setter Property="Opacity" Value="0.4" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,219 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:pin="clr-namespace:Playnite.Input;assembly=Playnite"
+                    mc:Ignorable="d">
+
+    <Style TargetType="{x:Type GameDetails}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GameDetails}">
+                    <Grid Background="{DynamicResource MainBackgourndBrush}"
+                          x:Name="PART_ViewHost"
+                          d:DesignWidth="{StaticResource DesignWidth}"
+                          d:DesignHeight="{StaticResource DesignHeight}"
+                          d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}"
+                          KeyboardNavigation.DirectionalNavigation="Contained"
+                          KeyboardNavigation.TabNavigation="Cycle"
+                          KeyboardNavigation.ControlTabNavigation="Cycle">
+
+                        <!-- Art area: 560 high. Without a background picture it shows the overlay colour. -->
+                        <Border Height="560" VerticalAlignment="Top"
+                                Background="{DynamicResource OverlayMenuBackgroundBrush}" />
+                        <FadeImage x:Name="PART_ImageBackground"
+                                   Height="560" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                                   ClipToBounds="True" />
+
+                        <!-- Card: 100 from the sides, 400 from the top, 120 from the bottom. -->
+                        <Border Margin="100,400,100,120" Padding="40"
+                                CornerRadius="16" BorderThickness="1"
+                                BorderBrush="{DynamicResource MrBorderBrush}"
+                                Background="{DynamicResource MrPageBrush}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <!-- Cover width 320 plus the 48 gap to the text -->
+                                    <ColumnDefinition Width="368" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Name: one line, cut with an ellipsis. Grid cells give it a real width, so the ellipsis works. -->
+                                <TextBlock Grid.Column="1" Grid.Row="0"
+                                           Style="{DynamicResource TextBlockBaseStyle}"
+                                           Text="{Binding DisplayName}"
+                                           FontSize="60" FontWeight="Bold"
+                                           LineHeight="63" LineStackingStrategy="BlockLineHeight"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+
+                                <!-- Facts: label 20px muted, value 22px semibold, 56 apart -->
+                                <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Margin="0,28,0,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
+                                                   Foreground="{DynamicResource TextBrushDark}"
+                                                   Text="{DynamicResource LOCTimePlayed}" />
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
+                                                   Margin="0,2,0,0"
+                                                   Text="{Binding Playtime, Converter={StaticResource PlayTimeToStringConverter}}" />
+                                    </StackPanel>
+
+                                    <StackPanel Margin="56,0,0,0">
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
+                                                   Foreground="{DynamicResource TextBrushDark}"
+                                                   Text="{DynamicResource LOCGameLastActivityTitle}" />
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
+                                                   Margin="0,2,0,0"
+                                                   Text="{Binding LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" />
+                                    </StackPanel>
+
+                                    <StackPanel Margin="56,0,0,0">
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
+                                                   Foreground="{DynamicResource TextBrushDark}"
+                                                   Text="{DynamicResource LOCGameReleaseDateTitle}" />
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
+                                                   Margin="0,2,0,0"
+                                                   Text="{Binding ReleaseDate}" />
+                                    </StackPanel>
+
+                                    <StackPanel Margin="56,0,0,0">
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
+                                                   Foreground="{DynamicResource TextBrushDark}"
+                                                   Text="{DynamicResource LOCGamePlatformTitle}" />
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
+                                                   Margin="0,2,0,0"
+                                                   Text="{Binding Platforms, Converter={StaticResource ListToStringConverter}}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Buttons: 68 high, min 240 wide, 16 apart -->
+                                <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal" Margin="0,31,0,0">
+                                    <ButtonEx x:Name="PART_ButtonContext"
+                                              Style="{StaticResource MrPrimaryButton}"
+                                              MinWidth="240" Margin="0,0,16,0"
+                                              HorizontalContentAlignment="Center">
+                                        <!-- The text comes from code as a string. The icon is Play, or Download when the game is not installed. -->
+                                        <ButtonEx.ContentTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock FontFamily="{DynamicResource MrIconFont}" FontSize="20"
+                                                               VerticalAlignment="Center" Margin="0,0,16,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="&#xF5B0;" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding DataContext.IsInstalled, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                                                                 Value="False">
+                                                                        <Setter Property="Text" Value="&#xE896;" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ButtonEx.ContentTemplate>
+                                    </ButtonEx>
+
+                                    <ButtonEx x:Name="PART_ButtonOptions"
+                                              Content="{DynamicResource LOCGameOptions}"
+                                              MinWidth="240" HorizontalContentAlignment="Center" />
+                                </StackPanel>
+
+                                <!-- Description: 22px, line height 1.55 (set in DescriptionView.html), max 900 wide, scrolls in the rest of the card -->
+                                <ScrollViewerEx x:Name="PART_ScrollHtmlDescription"
+                                                Grid.Column="1" Grid.Row="3"
+                                                Margin="0,30,0,0"
+                                                CustomScrollAmount="42">
+                                    <HtmlTextView x:Name="PART_HtmlDescription"
+                                                  MaxWidth="920" HorizontalAlignment="Left"
+                                                  HtmlFontSize="22"
+                                                  HtmlFontFamily="{DynamicResource MrFont}"
+                                                  HtmlForeground="{Binding Color, Source={StaticResource MrBodyBrush}}"
+                                                  LinkForeground="{DynamicResource GlyphColor}"
+                                                  FocusVisualStyle="{x:Null}" />
+                                </ScrollViewerEx>
+                            </Grid>
+                        </Border>
+
+                        <!-- Cover: 320x480 at x 141, y 320 (80 above the card). Rounded through an ImageBrush of the hidden PART_ImageCover. -->
+                        <Border Width="320" Height="480" Margin="141,320,0,0"
+                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                CornerRadius="12" BorderThickness="1" BorderBrush="#29FFFFFF">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}"
+                                            Stretch="UniformToFill" />
+                            </Border.Background>
+                            <!-- No cover: no frame at all -->
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Source, ElementName=PART_ImageCover}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Hidden" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+
+                        <Image x:Name="PART_ImageCover" Width="0" Height="0" Visibility="Hidden" />
+
+                        <!-- Hint bar: 100 high, 100 side padding. Confirm and cancel swap when the setting is on. -->
+                        <Grid Height="100" VerticalAlignment="Bottom" Margin="100,0,100,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <ContentControl Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" Focusable="False">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl">
+                                            <Setter Property="ContentTemplate" Value="{DynamicResource ButtonPromptA}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Source={x:Static pin:GameControllerGesture.ConfirmationBinding}, StringFormat={}{0}}"
+                                                             Value="B">
+                                                    <Setter Property="ContentTemplate" Value="{DynamicResource ButtonPromptB}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                </ContentControl>
+                                <TextBlock Style="{DynamicResource TextBlockBaseStyle}" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" Text="{DynamicResource MrTextSelect}" />
+
+                                <ContentControl Height="34" Margin="44,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Focusable="False">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl">
+                                            <Setter Property="ContentTemplate" Value="{DynamicResource ButtonPromptB}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Source={x:Static pin:GameControllerGesture.CancellationBinding}, StringFormat={}{0}}"
+                                                             Value="A">
+                                                    <Setter Property="ContentTemplate" Value="{DynamicResource ButtonPromptA}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                </ContentControl>
+                                <TextBlock Style="{DynamicResource TextBlockBaseStyle}" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" Text="{DynamicResource LOCBackLabel}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ContentControl Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" Focusable="False"
+                                                ContentTemplate="{DynamicResource ButtonPromptLB}" />
+                                <TextBlock Style="{DynamicResource TextBlockBaseStyle}" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" Text="{DynamicResource MrTextPreviousGame}" />
+
+                                <ContentControl Height="34" Margin="44,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Focusable="False"
+                                                ContentTemplate="{DynamicResource ButtonPromptRB}" />
+                                <TextBlock Style="{DynamicResource TextBlockBaseStyle}" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" Text="{DynamicResource MrTextNextGame}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    mc:Ignorable="d">
+
+    <Style TargetType="{x:Type LibraryGridView}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type LibraryGridView}">
+                    <DockPanel Background="{TemplateBinding Background}"
+                               d:DesignWidth="1280" d:DesignHeight="960"
+                               d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
+                        <GridViewGameOverview x:Name="PART_ControlGameView"
+                                              Width="{Settings GrdiDetailsWitdh}"
+                                              DockPanel.Dock="{Settings GridViewDetailsPosition}" />
+                        <Grid DockPanel.Dock="Left" Margin="24,16,24,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <TextBlock Text="{DynamicResource LOCLibrary}" FontSize="24" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Bottom" />
+                                <TextBlock Text="{Binding GamesView.CollectionView.Count, Mode=OneWay}"
+                                           FontSize="14" Foreground="{DynamicResource TextBrushDarker}"
+                                           VerticalAlignment="Bottom" Margin="12,0,0,3" />
+                            </StackPanel>
+
+                            <ExtendedListBox x:Name="PART_ListGames" Grid.Row="1" Padding="0"
+                                             Background="Transparent"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             ScrollViewer.PanningMode="VerticalOnly"
+                                             ItemContainerStyle="{DynamicResource GridViewItemStyle}"
+                                             DockPanel.Dock="Left"
+                                             BorderThickness="0">
+                                <ExtendedListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <GameListItem Style="{StaticResource GridViewItemTemplate}" />
+                                    </DataTemplate>
+                                </ExtendedListBox.ItemTemplate>
+                                <ExtendedListBox.GroupStyle>
+                                    <GroupStyle ContainerStyle="{StaticResource GridViewGroupStyle}"/>
+                                </ExtendedListBox.GroupStyle>
+                            </ExtendedListBox>
+                            <TextBlock Grid.Row="1" FontSize="{StaticResource FontSizeLarge}" Margin="0,40,0,0"
+                                       Text="{DynamicResource LOCNoItemsFound}" TextWrapping="Wrap"
+                                       TextAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Items.Count, ElementName=PART_ListGames, Mode=OneWay}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel Grid.Row="2" Margin="0,12,0,0" Orientation="Horizontal">
+                                <Label Content="{DynamicResource LOCZoomLabel}" Margin="0,0,10,0"
+                                       Foreground="{DynamicResource TextBrushDarker}" FontSize="13" />
+                                <SliderWithPopup x:Name="PART_SliderZoom" />
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

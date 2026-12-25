@@ -1,0 +1,363 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:pb="clr-namespace:Playnite.Behaviors;assembly=Playnite"
+                    mc:Ignorable="d">
+
+    <!-- Footer and folder rows -->
+    <Style x:Key="MrSidebarRowButton" TargetType="Button">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="12,0,12,0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="PART_Back" CornerRadius="8" Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource HoverBrush}" TargetName="PART_Back" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="MrSidebarFilterButton" TargetType="Button" BasedOn="{StaticResource MrSidebarRowButton}">
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="38,0,8,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Margin" Value="0,0,0,1" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ActiveFilterPreset}" Value="{x:Null}">
+                <Setter Property="Background" Value="{DynamicResource MrSoftBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="MrSidebarFilterItem" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="38,0,8,0" />
+        <Setter Property="Margin" Value="0,0,0,1" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="PART_Back" CornerRadius="6" Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MrSoftBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="MrSidebarFilterList" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MaxHeight" Value="320" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource MrSidebarFilterItem}" />
+    </Style>
+
+    <Style x:Key="MrSidebarFoldToggle" TargetType="ToggleButton">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="FontFamily" Value="{DynamicResource MrIconFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Content" Value="&#xE70D;" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="PART_Back" CornerRadius="8" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource HoverBrush}" TargetName="PART_Back" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="False">
+                <Setter Property="Content" Value="&#xE76C;" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Left and right layout: a column with the library row, the folder, the other items and the footer -->
+    <ControlTemplate x:Key="MrSidebarVerticalTemplate" TargetType="{x:Type Sidebar}">
+        <Border x:Name="BorderContentHolder" Background="{DynamicResource WindowBackgourndBrush}"
+                BorderThickness="0">
+            <Grid Margin="12,10,12,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="RowFolder" Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="RowSpacer" Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- App mark and name: opens the main menu -->
+                <Border x:Name="PART_ElemMainMenu" Grid.Row="0" Background="Transparent" Height="38"
+                        Cursor="Hand" Margin="0,0,0,12" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Image Grid.Column="0" Width="30" Height="30" Source="{ThemeFile 'Images/applogo.png'}"
+                               RenderOptions.BitmapScalingMode="Fant" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="1" Text="Playnite" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="&#xE70D;" FontFamily="{DynamicResource MrIconFont}"
+                                   FontSize="10" Foreground="{DynamicResource TextBrushDarker}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Library row: no background; the fold chevron opens the folder -->
+                <Grid Grid.Row="1" x:Name="PART_LibraryRow">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Height="38" Command="{Binding SidebarItems[0].Command}"
+                            Style="{StaticResource MrSidebarRowButton}" Background="Transparent"
+                            HorizontalContentAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF0E2;" FontFamily="{DynamicResource MrIconFont}" FontSize="18"
+                                       Foreground="{DynamicResource GlyphBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource LOCLibrary}" FontSize="14" FontWeight="SemiBold"
+                                       Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SidebarItems[1].Selected}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Button>
+                    <ToggleButton x:Name="PART_FolderToggle" Grid.Column="1" IsChecked="True"
+                                  Style="{StaticResource MrSidebarFoldToggle}" />
+                </Grid>
+
+                <!-- Folder: saved filters in grid and list view, the game list in details view -->
+                <Border x:Name="PART_Folder" Grid.Row="2" Margin="0,4,0,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=PART_FolderToggle}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <StackPanel x:Name="PART_FilterPanel">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Details">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Button Content="{DynamicResource LOCAllGames}" Command="{Binding ClearFiltersCommand}"
+                                    Style="{StaticResource MrSidebarFilterButton}" HorizontalContentAlignment="Left" />
+                            <ListBox ItemsSource="{Binding SortedFilterPresets}"
+                                     SelectedItem="{Binding ActiveFilterPreset, Mode=TwoWay}"
+                                     DisplayMemberPath="Name"
+                                     Style="{StaticResource MrSidebarFilterList}" />
+                        </StackPanel>
+
+                        <ExtendedListBox x:Name="SidebarGamesList" Background="Transparent" Padding="0"
+                                         BorderThickness="0"
+                                         ItemsSource="{Binding GamesView.CollectionView}"
+                                         SelectedItemsList="{Binding SelectedGamesBinder, Mode=TwoWay}"
+                                         SelectionMode="Extended"
+                                         ItemContainerStyle="{DynamicResource DetailsViewItemStyle}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.PanningMode="VerticalOnly"
+                                         pb:ScrollToSelectedBehavior.Enabled="True"
+                                         pb:ScrollViewerBehaviours.CustomScrollEnabled="True"
+                                         pb:ScrollViewerBehaviours.Sensitivity="{Binding AppSettings.DetailsViewListScrollOptions.Sensitivity}"
+                                         pb:ScrollViewerBehaviours.SmoothScrollEnabled="{Binding AppSettings.DetailsViewListScrollOptions.SmoothEnabled}"
+                                         VirtualizingPanel.CacheLengthUnit="Item"
+                                         VirtualizingPanel.CacheLength="5"
+                                         VirtualizingPanel.ScrollUnit="Pixel"
+                                         VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                                         VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ExtendedListBox.Style>
+                                <Style TargetType="ExtendedListBox" BasedOn="{StaticResource {x:Type ExtendedListBox}}">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Details">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ExtendedListBox.Style>
+                            <ExtendedListBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding StartSelectedGameCommand}" />
+                                <KeyBinding Key="F3" Command="{Binding EditSelectedGamesCommand}" />
+                                <KeyBinding Key="Delete" Command="{Binding RemoveSelectedGamesCommand}" />
+                            </ExtendedListBox.InputBindings>
+                            <ExtendedListBox.GroupStyle>
+                                <GroupStyle ContainerStyle="{StaticResource DetailsViewGroupStyle}" />
+                            </ExtendedListBox.GroupStyle>
+                            <ExtendedListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <GameListItem Style="{DynamicResource DetailsViewItemTemplate}" />
+                                </DataTemplate>
+                            </ExtendedListBox.ItemTemplate>
+                        </ExtendedListBox>
+                    </Grid>
+                </Border>
+
+                <!-- Statistics and extension items -->
+                <ScrollViewer Grid.Row="3" x:Name="ScrollSidebarItems" Margin="0,4,0,0"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              MaxHeight="240">
+                    <StackPanel x:Name="PART_PanelSideBarItems" Orientation="Vertical" />
+                </ScrollViewer>
+
+                <!-- Footer -->
+                <Border Grid.Row="5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}"
+                        Margin="0,12,0,0" Padding="0,8,0,0">
+                    <StackPanel>
+                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding AddCustomGameCommand}" Margin="0,0,0,2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE710;" FontFamily="{DynamicResource MrIconFont}" FontSize="18" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource LOCMenuAddGame}" FontSize="14" FontWeight="Medium"
+                                           Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding OpenFullScreenCommand}" Margin="0,0,0,2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE7F4;" FontFamily="{DynamicResource MrIconFont}" FontSize="18" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource LOCMenuOpenFullscreen}" FontSize="14" FontWeight="Medium"
+                                           Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding OpenSettingsCommand}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE713;" FontFamily="{DynamicResource MrIconFont}" FontSize="18" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource LOCSettingsLabel}" FontSize="14" FontWeight="Medium"
+                                           Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Details">
+                <Setter Property="Height" Value="*" TargetName="RowFolder" />
+                <Setter Property="Height" Value="Auto" TargetName="RowSpacer" />
+            </DataTrigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Top and bottom layout: a bar of icons only -->
+    <ControlTemplate x:Key="MrSidebarHorizontalTemplate" TargetType="{x:Type Sidebar}">
+        <Border x:Name="BorderContentHolder" Background="{DynamicResource WindowBackgourndBrush}"
+                BorderThickness="0,0,0,1" BorderBrush="{DynamicResource PanelSeparatorBrush}">
+            <DockPanel Margin="8,0,8,0">
+                <Border x:Name="PART_ElemMainMenu" Background="Transparent" Width="44" Height="44"
+                        DockPanel.Dock="Left" Cursor="Hand" Margin="0,0,4,0"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Image Width="30" Height="30" Source="{ThemeFile 'Images/applogo.png'}"
+                           RenderOptions.BitmapScalingMode="Fant" />
+                </Border>
+                <ScrollViewer x:Name="ScrollSidebarItems" DockPanel.Dock="Left"
+                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden"
+                              CanContentScroll="True">
+                    <StackPanel x:Name="PART_PanelSideBarItems" Orientation="Horizontal" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Settings SidebarPosition}" Value="Bottom">
+                <Setter Property="BorderThickness" Value="0,1,0,0" TargetName="BorderContentHolder" />
+            </DataTrigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="{x:Type Sidebar}">
+        <Setter Property="Width" Value="236" />
+        <Setter Property="Template" Value="{StaticResource MrSidebarVerticalTemplate}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Settings SidebarPosition}" Value="Top">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Template" Value="{StaticResource MrSidebarHorizontalTemplate}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Settings SidebarPosition}" Value="Bottom">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Template" Value="{StaticResource MrSidebarHorizontalTemplate}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

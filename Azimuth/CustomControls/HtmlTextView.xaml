@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Text colours follow light/dark through the brushes. -->
+    <Style TargetType="{x:Type HtmlTextView}">
+        <!-- The two brushes only carry the colours to the description, so that they can change while Playnite runs. -->
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlyphBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HtmlForeground" Value="{Binding Foreground.Color, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="LinkForeground" Value="{Binding BorderBrush.Color, RelativeSource={RelativeSource Self}}" />
+    </Style>
+</ResourceDictionary>

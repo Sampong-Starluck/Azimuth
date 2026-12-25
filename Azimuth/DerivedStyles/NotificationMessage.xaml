@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                    mc:Ignorable="d">
+
+    <Style x:Key="NotificationMessage" TargetType="Button">
+        <Setter Property="Command" Value="{Binding ActivateCommand}" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="PART_Card" Background="{DynamicResource MrCardBrush}"
+                            BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource MrRadius}" Padding="12"
+                            d:DataContext="{x:Static DesignMainViewModel.DesignNotificationIntance}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Width="24" Height="24" Padding="0"
+                                    Content="&#xE8BB;" FontFamily="{DynamicResource MrIconFont}" FontSize="12"
+                                    Foreground="{DynamicResource TextBrushDarker}" Background="Transparent"
+                                    BorderThickness="0" VerticalAlignment="Top" Margin="8,0,0,0"
+                                    ToolTip="{DynamicResource LOCCloseLabel}"
+                                    Command="{Binding CloseCommand}"/>
+                            <!-- icon 16px: info circle; errors in WarningBrush, otherwise GlyphBrush -->
+                            <TextBlock x:Name="PART_Icon" Text="&#xE946;" DockPanel.Dock="Left"
+                                       FontFamily="{DynamicResource MrIconFont}" FontSize="16"
+                                       Foreground="{DynamicResource GlyphBrush}"
+                                       VerticalAlignment="Top" Margin="0,0,10,0" />
+                            <TextBlock Text="{Binding Text}"
+                                       Style="{DynamicResource BaseTextBlockStyle}"
+                                       FontSize="{DynamicResource FontSize}"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Type}" Value="Error">
+                            <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Card" Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

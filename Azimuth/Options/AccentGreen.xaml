@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Option of the Theme Options extension: Green accent. First value dark mode, second light mode. -->
+    <AlternationConverter x:Key="GlyphValues"><Color>#FF05DF72</Color><Color>#FF008236</Color></AlternationConverter>
+    <AlternationConverter x:Key="HighlightGlyphValues"><Color>#5205DF72</Color><Color>#33008236</Color></AlternationConverter>
+    <Color x:Key="GlyphColor">#FF05DF72</Color>
+    <Color x:Key="HighlightGlyphColor">#5205DF72</Color>
+    <SolidColorBrush x:Key="GlyphBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource GlyphValues}}" />
+    <SolidColorBrush x:Key="HighlightGlyphBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource HighlightGlyphValues}}" />
+</ResourceDictionary>

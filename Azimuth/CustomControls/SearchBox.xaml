@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Borderless text field inside the search box; the box draws the border and the icons. -->
+    <Style x:Key="MrSearchTextBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type SearchBox}">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type SearchBox}">
+                    <Border x:Name="Box" CornerRadius="{DynamicResource MrRadius}" MinHeight="34"
+                            Background="{DynamicResource ControlBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelSeparatorBrush}"
+                            BorderThickness="{DynamicResource ControlBorderThickness}">
+                        <Grid>
+                            <TextBlock Text="&#xE721;" FontFamily="{DynamicResource MrIconFont}" FontSize="16" Foreground="{DynamicResource TextBrushDarker}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False" />
+                            <!-- Playnite hides this one while there is text; the icon above always shows. -->
+                            <ContentControl x:Name="PART_SeachIcon" Opacity="0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Margin="10,0,0,0" Foreground="{DynamicResource TextBrushDarker}">
+                                <ContentControl.ContentTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="&#xE721;" FontFamily="{DynamicResource MrIconFont}" FontSize="16" />
+                                    </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                            </ContentControl>
+                            <TextBox x:Name="PART_TextInpuText" Style="{StaticResource MrSearchTextBox}"
+                                     VerticalAlignment="Center" Margin="34,0,34,0"
+                                     Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
+                                     SelectionBrush="{DynamicResource HighlightGlyphBrush}" />
+                            <ContentControl x:Name="PART_ClearTextIcon" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                            Margin="0,0,10,0" Cursor="Hand" Foreground="{DynamicResource TextBrushDarker}">
+                                <ContentControl.ContentTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="&#xE8BB;" FontFamily="{DynamicResource MrIconFont}" FontSize="12" />
+                                    </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                            </ContentControl>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource GlyphBrush}" TargetName="Box" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

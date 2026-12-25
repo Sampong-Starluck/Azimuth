@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                    mc:Ignorable="d">
+
+    <Style TargetType="{x:Type NotificationPanel}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="NotificationPanel">
+                    <!-- Floating panel over the card: popup colours, radius 12, soft shadow -->
+                    <Border Background="{DynamicResource PopupBackgroundBrush}"
+                            BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource MrRadiusLarge}" Padding="14"
+                            Width="340" MaxHeight="640" VerticalAlignment="Top" d:DesignWidth="340" d:DesignHeight="400"
+                            d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.25" Direction="270" />
+                        </Border.Effect>
+                        <DockPanel>
+                            <DockPanel Margin="0,0,0,12" DockPanel.Dock="Top">
+                                <Button Name="PART_ButtonClose" Content="&#xE8BB;" ToolTip="{DynamicResource LOCCloseLabel}"
+                                        DockPanel.Dock="Right" Width="30" Height="30" Padding="0"
+                                        FontFamily="{DynamicResource MrIconFont}" FontSize="12"
+                                        Foreground="{DynamicResource TextBrushDarker}" Background="Transparent"
+                                        BorderThickness="0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="PART_Back" Background="{TemplateBinding Background}"
+                                                    CornerRadius="{DynamicResource MrRadiusSmall}">
+                                                <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}"
+                                                           FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="PART_Back" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Name="PART_ButtonDismissAll" DockPanel.Dock="Right"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Style="{StaticResource SimpleButton}"
+                                        FontSize="{DynamicResource FontSize}" Foreground="{DynamicResource GlyphBrush}" Margin="0,0,4,0"
+                                        Content="{DynamicResource LOCDismissAll}" />
+                                <TextBlock Text="{DynamicResource LOCNotifications}"
+                                           FontSize="{DynamicResource FontSizeLarge}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                            </DockPanel>
+                            <ItemsControl Name="PART_ItemsMessages" DockPanel.Dock="Top">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource NotificationMessage}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                                <ItemsControl.Template>
+                                    <ControlTemplate>
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                                      VerticalScrollBarVisibility="Auto">
+                                            <ItemsPresenter />
+                                        </ScrollViewer>
+                                    </ControlTemplate>
+                                </ItemsControl.Template>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

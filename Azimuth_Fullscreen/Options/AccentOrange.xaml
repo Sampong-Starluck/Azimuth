@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Option of the Theme Options extension: Orange accent. -->
+    <Color x:Key="GlyphColor">#FFFF8904</Color>
+    <Color x:Key="GlyphLightColor">#FFFF8904</Color>
+    <SolidColorBrush x:Key="GlyphBrush" Color="#FFFF8904" />
+    <SolidColorBrush x:Key="GlyphLightBrush" Color="#FFFF8904" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#FFFF8904" />
+</ResourceDictionary>

@@ -1,0 +1,40 @@
+# Options for the Theme Options extension. Without it the theme follows Windows and uses the blue accent.
+Presets:
+  Mode:
+    Name: Dark or light
+    Presets:
+      Default:
+        Name: Follow Windows
+      Dark:
+        Name: Always dark
+        Files:
+          - Options/ModeDark.xaml
+      Light:
+        Name: Always light
+        Files:
+          - Options/ModeLight.xaml
+  Accent:
+    Name: Accent colour
+    Presets:
+      Default:
+        Name: Blue
+      Purple:
+        Name: Purple
+        Files:
+          - Options/AccentPurple.xaml
+      Green:
+        Name: Green
+        Files:
+          - Options/AccentGreen.xaml
+      Orange:
+        Name: Orange
+        Files:
+          - Options/AccentOrange.xaml
+      Pink:
+        Name: Pink
+        Files:
+          - Options/AccentPink.xaml
+      Red:
+        Name: Red
+        Files:
+          - Options/AccentRed.xaml

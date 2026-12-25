@@ -1,0 +1,27 @@
+# Options for the Theme Options extension. Without it the theme uses the blue accent.
+Presets:
+  Accent:
+    Name: Accent colour
+    Presets:
+      Default:
+        Name: Blue
+      Purple:
+        Name: Purple
+        Files:
+          - Options/AccentPurple.xaml
+      Green:
+        Name: Green
+        Files:
+          - Options/AccentGreen.xaml
+      Orange:
+        Name: Orange
+        Files:
+          - Options/AccentOrange.xaml
+      Pink:
+        Name: Pink
+        Files:
+          - Options/AccentPink.xaml
+      Red:
+        Name: Red
+        Files:
+          - Options/AccentRed.xaml

@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Link chip look: the code gives link buttons a tooltip (the URL), so a button with a tooltip is a chip. -->
+    <ControlTemplate x:Key="MrChipButtonTemplate" TargetType="Button">
+        <Border Background="{DynamicResource MrChipBrush}" CornerRadius="{DynamicResource MrRadius}"
+                Padding="11,0" Height="30" Margin="0,0,6,6">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{TemplateBinding Content, Converter={StaticResource ObjectToStringConverter}}"
+                           FontSize="13" FontWeight="Medium" Foreground="{TemplateBinding Foreground}"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="&#xe8a7;" FontFamily="{DynamicResource MrIconFont}" FontSize="11"
+                           Foreground="{DynamicResource TextBrushDarker}" Margin="6,1,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </ControlTemplate>
+
+    <!-- Neutral value button (game panel and game page): text colour, accent only on hover.
+         A ", " comes before every value except the first one in its list (no previous item = no comma). -->
+    <ControlTemplate x:Key="MrValueButtonTemplate" TargetType="Button">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text=", " FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                       Foreground="{TemplateBinding Foreground}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock FontSize="{TemplateBinding FontSize}"
+                       FontWeight="{TemplateBinding FontWeight}"
+                       Foreground="{TemplateBinding Foreground}"
+                       Text="{TemplateBinding Content, Converter={StaticResource ObjectToStringConverter}}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+    </ControlTemplate>
+
+    <Style x:Key="PropertyItemButton" TargetType="Button">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Template" Value="{StaticResource MrChipButtonTemplate}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ToolTip, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                <Setter Property="Template" Value="{StaticResource MrValueButtonTemplate}" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource GlyphBrush}" />
+                <Setter Property="Cursor" Value="Hand" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

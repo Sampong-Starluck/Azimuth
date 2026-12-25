@@ -1,0 +1,111 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Menu column: full height (the window stretches it), 400 wide, only the side lines, no radius. -->
+    <Style x:Key="SettingsMenuBorder" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1,0,1,0" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <!-- Section card: only as high as its content. The window adds 20 inside the card, so 24 here gives 44 to the rows. -->
+    <Style x:Key="SettingsSectionBorder" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="Margin" Value="0,0,20,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <!-- Menu rows: 64 high, 4 apart, 24px, as the picture. -->
+    <Style x:Key="SettingsMenuButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="FontSize" Value="{DynamicResource MrFontSizeButton}" />
+        <Setter Property="Padding" Value="24,0,24,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <DataTemplate x:Key="SettingsMenuHeaderTemplate">
+        <TextBlock Text="{DynamicResource LOCSettingsLabel}" Style="{DynamicResource TextBlockBaseStyle}"
+                   FontSize="36" FontWeight="SemiBold" Margin="24,24,24,24" />
+    </DataTemplate>
+
+    <Thickness x:Key="SettingsSectionItemSpacing">0,4,0,4</Thickness>
+
+    <Style x:Key="SettingsSectionSlider" TargetType="SliderEx" BasedOn="{StaticResource {x:Type SliderEx}}">
+        <Setter Property="Width" Value="300" />
+        <Setter Property="Margin" Value="0,14,0,14" />
+    </Style>
+
+    <!-- Check row from the shared CheckBox control (60 high, text left, 34x34 box right). Only height and margin are set here. -->
+    <Style x:Key="SettingsSectionCheckbox" BasedOn="{StaticResource {x:Type CheckBoxEx}}" TargetType="CheckBoxEx">
+        <!-- 20 outside the text column on both sides: text and box line up with the other rows, the focus box sticks out -->
+        <Setter Property="Margin" Value="-20,4,-20,4" />
+        <Setter Property="MinHeight" Value="60" />
+    </Style>
+
+    <!-- Picker: 300 wide, 52 high. -->
+    <Style x:Key="SettingsSectionCombobox" TargetType="ComboBoxEx" BasedOn="{StaticResource {x:Type ComboBoxEx}}">
+        <Setter Property="Width" Value="300" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Margin" Value="{DynamicResource SettingsSectionItemSpacing}" />
+    </Style>
+
+    <Style x:Key="SettingsSectionText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <DataTemplate x:Key="SettingsMenuGeneralButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE713;" FontFamily="{DynamicResource MrIconFont}" Width="26" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionGeneral}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SettingsMenuVisualsButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE91B;" FontFamily="{DynamicResource MrIconFont}" Width="26" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionVisuals}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SettingsMenuAudioButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE767;" FontFamily="{DynamicResource MrIconFont}" Width="26" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionAudio}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SettingsMenuLayoutButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xECA5;" FontFamily="{DynamicResource MrIconFont}" Width="26" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionLayout}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SettingsMenuMenusButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEA37;" FontFamily="{DynamicResource MrIconFont}" Width="26" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionMenus}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SettingsMenuInputButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE7FC;" FontFamily="{DynamicResource MrIconFont}" Width="26" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsFSSection}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+</ResourceDictionary>

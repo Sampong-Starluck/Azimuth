@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style type="text/css">
+        HTML,BODY
+        {
+            color: {foreground};
+            font-family: "{font_family}";
+            font-size: {font_size}px;
+            /* The renderer uses 90% of this value: 38px gives lines 34px apart. */
+            line-height: 38px;
+            margin: 0;
+            padding: 0;
+        }
+
+        P {
+            margin: 0 0 12px 0;
+            padding: 0;
+        }
+
+        /* The renderer cuts about 18px off the right side; keep the text out of it. */
+        DIV.description {
+            margin: 0;
+            padding: 0 20px 0 0;
+        }
+
+        a {
+            color: {link_foreground};
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+        }
+    </style>
+    <title>Game Description</title>
+</head>
+<body>
+<div class="description">
+{text}
+</div>
+</body>
+</html>

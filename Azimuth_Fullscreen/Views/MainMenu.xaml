@@ -1,0 +1,186 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pmrk="clr-namespace:Playnite.FullscreenApp.Markup;assembly=Playnite.FullscreenApp">
+
+    <!-- The window puts this border in an Auto column that ends 100px from the right edge.
+         Width 600, and the negative left / positive right margin moves it to the screen centre.
+         The Viewbox keeps the window at 1920 units, so these fixed values hold at any size. -->
+    <Style x:Key="MainMenuBorder" TargetType="Border">
+        <Setter Property="Width" Value="600" />
+        <Setter Property="Margin" Value="-560,0,560,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
+        <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Rows: 46 high, 2 apart, so that all rows of the longest list fit in 1080. -->
+    <Style x:Key="MainMenuButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="MinHeight" Value="46" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
+        <Setter Property="Padding" Value="24,0,24,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <DataTemplate x:Key="MainMenuHeaderTemplate">
+        <TextBlock Text="{DynamicResource LOCApplicationMenu}" Style="{DynamicResource TextBlockBaseStyle}"
+                   FontSize="32" FontWeight="SemiBold" Margin="24,6,24,12" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuRandomGameButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE8B1;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuSelectRandomGame}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuLibUpdateButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE896;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuReloadLibrary}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuCancelLibUpdateButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE711;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuCancelLibraryUpdate}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuSettingsButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE713;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCSettingsLabel}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuClientsButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuOpenClient}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuToolsButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE756;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuTools}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuExtensionsButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEA86;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCExtensions}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuExitPlayniteButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE711;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCExitPlaynite}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuSwithDesktopButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE7F4;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCBackToDesktopMode}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuShutdowButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE7E8;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuShutdownSystem}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuSuspendButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE708;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuSuspendSystem}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuHibernateButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE708;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuHibernateSystem}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuRestartButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE777;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuRestartSystem}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuLockSystemButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72E;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuLockSystem}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuLogoutUserButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xF3B1;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuLogoutUser}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuHelpButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE946;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuHelpTitle}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuPatreonButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEB51;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuPatreonSupport}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuKofiButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEB51;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMenuKofiSupport}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="MainMenuMinimizeButtonTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE921;" FontFamily="{DynamicResource MrIconFont}" Width="24" Margin="0,0,20,0"
+                       VerticalAlignment="Center" TextAlignment="Center" />
+            <TextBlock Text="{DynamicResource LOCMinimize}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+
+</ResourceDictionary>

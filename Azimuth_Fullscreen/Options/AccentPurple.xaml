@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Option of the Theme Options extension: Purple accent. -->
+    <Color x:Key="GlyphColor">#FFC27AFF</Color>
+    <Color x:Key="GlyphLightColor">#FFC27AFF</Color>
+    <SolidColorBrush x:Key="GlyphBrush" Color="#FFC27AFF" />
+    <SolidColorBrush x:Key="GlyphLightBrush" Color="#FFC27AFF" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#FFC27AFF" />
+</ResourceDictionary>

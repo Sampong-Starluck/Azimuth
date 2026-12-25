@@ -1,0 +1,123 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                    mc:Ignorable="d">
+
+    <Style x:Key="FilterPanelCheckBox" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+        <Setter Property="Margin" Value="0,5,0,5" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="{StaticResource False}">
+                <Setter Property="Opacity" Value="0.6" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Tag is the filter's active state: an active label takes the accent -->
+    <Style x:Key="FilterPanelLabel" TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+        <Setter Property="Margin" Value="0,14,0,6" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="{StaticResource True}">
+                <Setter Property="Foreground" Value="{DynamicResource GlyphBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="FilterPanelFilterSearchBox" TargetType="SearchBox" BasedOn="{StaticResource {x:Type SearchBox}}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="ShowImage" Value="False" />
+    </Style>
+
+    <Style x:Key="FilterPanelFilterSelectionBox" TargetType="FilterSelectionBox" BasedOn="{StaticResource {x:Type FilterSelectionBox}}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+
+    <Style x:Key="FilterPanelFilterEnumSelectionBox" TargetType="FilterEnumSelectionBox" BasedOn="{StaticResource {x:Type FilterEnumSelectionBox}}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+
+    <Style x:Key="FilterPanelFilterStringSelectionBox" TargetType="FilterStringSelectionBox" BasedOn="{StaticResource {x:Type FilterStringSelectionBox}}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+
+    <!-- 32px quiet icon button: transparent until hovered -->
+    <Style x:Key="FilterPresetButtonAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontFamily" Value="{DynamicResource MrIconFont}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="DockPanel.Dock" Value="Right" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="PART_Back" Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource MrRadiusSmall}">
+                        <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}"
+                                   FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Back" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type FilterPanel}">  
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type FilterPanel}">
+                    <!-- Sits on WindowBackgourndBrush beside the card: no box, no hairline -->
+                    <DockPanel Background="Transparent">
+                        <DockPanel Margin="16,16,14,0" DockPanel.Dock="Top">
+                            <Button Content="&#xE8BB;" Name="PART_ButtonClose"
+                                    Style="{StaticResource FilterPresetButtonAction}"
+                                    Width="30" Height="30" FontSize="12" VerticalAlignment="Center"
+                                    DockPanel.Dock="Right" Margin="0" ToolTip="{DynamicResource LOCCloseLabel}" />
+                            <Button Content="{StaticResource LOCClearFilters}" Name="PART_ButtonClear"
+                                    Style="{StaticResource SimpleButton}" FontSize="{DynamicResource FontSize}"
+                                    Foreground="{DynamicResource GlyphBrush}"
+                                    DockPanel.Dock="Right" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource LOCFilters}"
+                                       FontSize="{DynamicResource FontSizeLarge}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                        </DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="16,12,14,0">
+                            <Button x:Name="PART_ButtonDeleteFilter" ToolTip="{DynamicResource LOCRemoveLabel}"
+                                    Content="&#xE74D;" Style="{DynamicResource FilterPresetButtonAction}" />
+                            <Button x:Name="PART_ButtonRenameFilter" ToolTip="{DynamicResource LOCRenameItem}"
+                                    Content="&#xE8AC;" Style="{DynamicResource FilterPresetButtonAction}"/>
+                            <Button x:Name="PART_ButtonSaveFilter" ToolTip="{DynamicResource LOCFilterPresetSave}"
+                                    Content="&#xE74E;" Style="{DynamicResource FilterPresetButtonAction}" />
+                            <ComboBox x:Name="PART_ComboFilterPresets"
+                                      DockPanel.Dock="Left" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border DockPanel.Dock="Top" Height="1" Margin="16,14,14,0"
+                                Background="{DynamicResource PanelSeparatorBrush}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                      DockPanel.Dock="Top" Padding="16,0,14,16">
+                            <StackPanel x:Name="PART_PanelItemsHost" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

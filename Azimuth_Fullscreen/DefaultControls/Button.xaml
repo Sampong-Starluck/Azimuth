@@ -80,27 +80,16 @@
         <Setter Property="Template" Value="{StaticResource MrPrimaryButtonTemplate}" />
     </Style>
 
-    <!-- Row in a menu: no background, focus = accent fill with dark semi-bold text. Rows set their own height. -->
-    <Style x:Key="MrMenuRowButton" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="MinHeight" Value="64" />
-        <Setter Property="Padding" Value="24,0,24,0" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ButtonEx">
-                    <Border CornerRadius="{DynamicResource MrRadius}" Background="{TemplateBinding Background}">
-                        <ContentPresenter Margin="{TemplateBinding Padding}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-        <Style.Triggers>
+    <!-- Row in a menu: no background, focus = accent fill with dark semi-bold text. Rows set their own height.
+         Playnite first loads every theme file alone, against its default theme only. So another file can't use a style
+         from here in BasedOn or StaticResource; it has to ask for this template with DynamicResource. -->
+    <ControlTemplate x:Key="MrMenuRowTemplate" TargetType="ButtonBase">
+        <Border CornerRadius="{DynamicResource MrRadius}" Background="{TemplateBinding Background}">
+            <ContentPresenter Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+        <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource MrSoftBrush}" />
             </Trigger>
@@ -112,8 +101,8 @@
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.5" />
             </Trigger>
-        </Style.Triggers>
-    </Style>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
 
     <Style x:Key="LoadMoreButton" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
         <Setter Property="Margin" Value="8,8,8,16" />

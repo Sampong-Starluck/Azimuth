@@ -34,12 +34,12 @@
             <Trigger Property="Name" Value="ButtonOK">
                 <Setter Property="Background" Value="{DynamicResource GlyphBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource MrOnAccentBrush}" />
-                <Setter Property="Template" Value="{StaticResource MrPrimaryButtonTemplate}" />
+                <Setter Property="Template" Value="{DynamicResource MrPrimaryButtonTemplate}" />
             </Trigger>
             <Trigger Property="Name" Value="ButtonYes">
                 <Setter Property="Background" Value="{DynamicResource GlyphBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource MrOnAccentBrush}" />
-                <Setter Property="Template" Value="{StaticResource MrPrimaryButtonTemplate}" />
+                <Setter Property="Template" Value="{DynamicResource MrPrimaryButtonTemplate}" />
             </Trigger>
         </Style.Triggers>
     </Style>

@@ -2,7 +2,17 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Client, tool and extension menus: main menu look (46 high rows, 2 apart, 22px, icon 24 + 20 + text). -->
-    <Style x:Key="GameClientMenuButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+    <Style x:Key="MrCustomMenuRow" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
+        <Setter Property="Template" Value="{DynamicResource MrMenuRowTemplate}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="24,0,24,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <Style x:Key="GameClientMenuButton" BasedOn="{StaticResource MrCustomMenuRow}" TargetType="ButtonEx">
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="MinHeight" Value="46" />
         <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
@@ -27,7 +37,7 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <Style x:Key="SoftwareToolMenuButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+    <Style x:Key="SoftwareToolMenuButton" BasedOn="{StaticResource MrCustomMenuRow}" TargetType="ButtonEx">
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="MinHeight" Value="46" />
         <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
@@ -52,7 +62,7 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <Style x:Key="ExtensionMenuButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+    <Style x:Key="ExtensionMenuButton" BasedOn="{StaticResource MrCustomMenuRow}" TargetType="ButtonEx">
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="MinHeight" Value="46" />
         <Setter Property="FontSize" Value="{DynamicResource FontSize}" />

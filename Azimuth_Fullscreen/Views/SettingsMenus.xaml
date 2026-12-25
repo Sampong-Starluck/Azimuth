@@ -21,7 +21,11 @@
     </Style>
 
     <!-- Menu rows: 64 high, 4 apart, 24px, as the picture. -->
-    <Style x:Key="SettingsMenuButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+    <Style x:Key="SettingsMenuButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
+        <Setter Property="Template" Value="{DynamicResource MrMenuRowTemplate}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Margin" Value="0,2" />
         <Setter Property="MinHeight" Value="64" />
         <Setter Property="FontSize" Value="{DynamicResource MrFontSizeButton}" />

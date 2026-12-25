@@ -10,7 +10,14 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <Style x:Key="ItemSelectionButton" BasedOn="{StaticResource MrMenuRowButton}" TargetType="ButtonEx">
+    <Style x:Key="ItemSelectionButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
+        <Setter Property="Template" Value="{DynamicResource MrMenuRowTemplate}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="24,0,24,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Margin" Value="0,2" />
         <Setter Property="MinHeight" Value="64" />
         <Setter Property="FontSize" Value="{DynamicResource MrFontSizeButton}" />

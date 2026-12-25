@@ -99,7 +99,7 @@ Choose another theme in Playnite's settings, close Playnite, and delete the `Azi
 
 These need the [Theme Options](https://github.com/ashpynov/ThemeOptions) extension. Without it, the theme uses the defaults.
 
-- **Desktop:** Add-ons… > Extensions settings > Generic > Theme Options
+- **Desktop:** Add-ons… > Extensions settings, click the arrow next to **Generic**, then choose **Theme Options**. The page can open on **Azimuth Fullscreen**; pick **Azimuth** in the list at the top to see both desktop options.
 - **Fullscreen:** main menu > Settings > Theme Options
 
 | Option | Choices | Default | Works in |

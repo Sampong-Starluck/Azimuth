@@ -52,10 +52,10 @@
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="{x:Type ToggleButton}">
                                                         <Grid Background="Transparent">
-                                                            <TextBlock x:Name="IsExpandedPath" Text="&#xE70D;" FontFamily="{DynamicResource MrIconFont}" FontSize="10"
+                                                            <TextBlock x:Name="IsExpandedPath" Visibility="Collapsed" Text="&#xE70D;" FontFamily="{DynamicResource MrIconFont}" FontSize="10"
                                                                        Foreground="{DynamicResource TextBrushDarker}"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            <TextBlock x:Name="ExpandPath" Visibility="Collapsed" Text="&#xE76C;" FontFamily="{DynamicResource MrIconFont}" FontSize="10"
+                                                            <TextBlock x:Name="ExpandPath" Text="&#xE76C;" FontFamily="{DynamicResource MrIconFont}" FontSize="10"
                                                                        Foreground="{DynamicResource TextBrushDarker}"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Grid>

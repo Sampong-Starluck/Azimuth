@@ -29,7 +29,7 @@
                                 x:Name="BorderStandard" />
                         
                         <!-- Focus: 4px gap, then a 4px accent ring -->
-                        <Border x:Name="BorderFocus" Margin="-8" CornerRadius="20"
+                        <Border x:Name="BorderFocus" Margin="-8" CornerRadius="{DynamicResource MrRadiusRing}"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                 BorderBrush="{DynamicResource GlyphBrush}"
                                 BorderThickness="4" Visibility="Hidden" />

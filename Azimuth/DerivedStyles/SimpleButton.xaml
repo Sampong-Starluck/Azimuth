@@ -16,7 +16,7 @@
                         <TextBlock FontSize="{TemplateBinding FontSize}"
                                    Foreground="{TemplateBinding Foreground}"
                                    Text="{TemplateBinding Content}"
-                                   TextWrapping="Wrap"/>
+                                   TextWrapping="Wrap" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">

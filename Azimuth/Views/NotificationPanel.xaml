@@ -8,15 +8,19 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="NotificationPanel">
-                    <!-- Floating panel over the card: popup colours, radius 12, soft shadow -->
-                    <Border Background="{DynamicResource PopupBackgroundBrush}"
-                            BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1"
-                            CornerRadius="{DynamicResource MrRadiusLarge}" Padding="14"
-                            Width="340" MaxHeight="640" VerticalAlignment="Top" d:DesignWidth="340" d:DesignHeight="400"
-                            d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
+                    <!-- Floating card over the page: popup colours, radius 12, soft shadow. The shadow is on its own layer,
+                         because an effect on the panel itself would blur the text in it. -->
+                    <Grid Width="340" VerticalAlignment="Top">
+                    <Border Background="{DynamicResource PopupBackgroundBrush}" CornerRadius="{DynamicResource MrRadiusLarge}">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.25" Direction="270" />
                         </Border.Effect>
+                    </Border>
+                    <Border Background="{DynamicResource PopupBackgroundBrush}"
+                            BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource MrRadiusLarge}" Padding="14"
+                            MaxHeight="640" d:DesignWidth="340" d:DesignHeight="400"
+                            d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
                         <DockPanel>
                             <DockPanel Margin="0,0,0,12" DockPanel.Dock="Top">
                                 <Button Name="PART_ButtonClose" Content="&#xE8BB;" ToolTip="{DynamicResource LOCCloseLabel}"
@@ -68,6 +72,9 @@
                             </ItemsControl>
                         </DockPanel>
                     </Border>
+                    <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" IsHitTestVisible="False"
+                            Style="{DynamicResource MrOnlyDark}" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

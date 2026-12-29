@@ -83,7 +83,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type FilterPanel}">
-                    <!-- Sits on WindowBackgourndBrush beside the card: no box, no hairline -->
+                    <!-- A card beside the page, with the same gaps as the page (see Library.xaml): 8 to the page, 8 to the bottom of the
+                         window, and 8 to the side of the window. The sidebar has its own gap, so none is added next to it. -->
+                    <Grid x:Name="MrPanelCard" Margin="0,0,8,8">
+                        <Control Style="{DynamicResource MrCardBack}" />
                     <DockPanel Background="Transparent">
                         <DockPanel Margin="16,16,14,0" DockPanel.Dock="Top">
                             <Button Content="&#xE8BB;" Name="PART_ButtonClose"
@@ -112,10 +115,24 @@
                         <Border DockPanel.Dock="Top" Height="1" Margin="16,14,14,0"
                                 Background="{DynamicResource PanelSeparatorBrush}" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
-                                      DockPanel.Dock="Top" Padding="16,0,14,16">
+                                      DockPanel.Dock="Top" Padding="16,8,14,16" Margin="0,0,1,6">
                             <StackPanel x:Name="PART_PanelItemsHost" />
                         </ScrollViewer>
                     </DockPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Settings FilterPanelPosition}" Value="Left">
+                            <Setter TargetName="MrPanelCard" Property="Margin" Value="8,0,0,8" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Settings FilterPanelPosition}" Value="Left" />
+                                <Condition Binding="{Settings SidebarPosition}" Value="Left" />
+                                <Condition Binding="{Settings ShowSidebar}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="MrPanelCard" Property="Margin" Value="0,0,8,8" />
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

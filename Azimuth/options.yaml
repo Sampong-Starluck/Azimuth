@@ -1,4 +1,4 @@
-# Options for the Theme Options extension. Without it the theme follows Windows and uses the blue accent.
+# Options for the Theme Options extension. Without it the theme follows Windows and uses the defaults in Constants.xaml.
 Presets:
   Mode:
     Name: Dark or light
@@ -13,6 +13,15 @@ Presets:
         Name: Always light
         Files:
           - Options/ModeLight.xaml
+  Background:
+    Name: Background in dark mode
+    Presets:
+      Default:
+        Name: Near black
+      Black:
+        Name: Black
+        Files:
+          - Options/BackgroundBlack.xaml
   Accent:
     Name: Accent colour
     Presets:
@@ -38,3 +47,143 @@ Presets:
         Name: Red
         Files:
           - Options/AccentRed.xaml
+  Font:
+    Name: Font
+    Presets:
+      Default:
+        Name: Geist
+      Segoe:
+        Name: Segoe UI
+        Files:
+          - Options/FontSegoe.xaml
+      Playnite:
+        Name: The font in Playnite's settings
+        Files:
+          - Options/FontPlaynite.xaml
+  Corners:
+    Name: Corners
+    Presets:
+      Default:
+        Name: Round
+      Small:
+        Name: Slightly round
+        NeedRestart: true
+        Constants:
+          MrRadiusSmall:
+            Type: CornerRadius
+            Value: "3"
+          MrRadius:
+            Type: CornerRadius
+            Value: "4"
+          ControlCornerRadius:
+            Type: CornerRadius
+            Value: "4"
+          MrRadiusLarge:
+            Type: CornerRadius
+            Value: "6"
+          MrRadiusInner:
+            Type: CornerRadius
+            Value: "5"
+          MrRadiusInnerTop:
+            Type: CornerRadius
+            Value: "5,5,0,0"
+          MrRadiusGap:
+            Type: CornerRadius
+            Value: "6"
+          MrRadiusRing:
+            Type: CornerRadius
+            Value: "8"
+          MrRadiusFocus:
+            Type: CornerRadius
+            Value: "7"
+          MrRadiusCheck:
+            Type: CornerRadius
+            Value: "3"
+      Square:
+        Name: Square
+        NeedRestart: true
+        Constants:
+          MrRadiusSmall:
+            Type: CornerRadius
+            Value: "0"
+          MrRadius:
+            Type: CornerRadius
+            Value: "0"
+          ControlCornerRadius:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusLarge:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusInner:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusInnerTop:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusGap:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusRing:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusFocus:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusCheck:
+            Type: CornerRadius
+            Value: "0"
+# The defaults below are also in Constants.xaml. Keep the two files the same.
+Variables:
+  MrSidebarWidth:
+    Title: Sidebar width
+    Type: Double
+    Default: 236
+    Slider:
+      Min: 200
+      Max: 340
+      Step: 4
+  MrArtHeight:
+    Title: Artwork height on the game page (%)
+    Type: Double
+    Default: 54
+    Slider:
+      Min: 40
+      Max: 75
+      Step: 1
+  MrCoverHeight:
+    Title: Cover height on the game page
+    Type: Double
+    Default: 300
+    Slider:
+      Min: 200
+      Max: 400
+      Step: 10
+  MrPanelArtHeight:
+    Title: Artwork height in the game panel
+    Type: Double
+    Default: 208
+    Slider:
+      Min: 140
+      Max: 320
+      Step: 4
+  MrMotion:
+    Title: Slide the game panel in and out
+    Type: Boolean
+    Default: True
+  MrFolderOpen:
+    Title: Open the Library folder when Playnite starts
+    Type: Boolean
+    Default: True
+  MrShowAddGame:
+    Title: Show Add Game in the sidebar
+    Type: Visibility
+    Default: Visible
+  MrShowFullscreen:
+    Title: Show Switch to Fullscreen Mode in the sidebar
+    Type: Visibility
+    Default: Visible
+  MrShowSidebarItems:
+    Title: Show Statistics and extension buttons in the sidebar
+    Type: Visibility
+    Default: Visible

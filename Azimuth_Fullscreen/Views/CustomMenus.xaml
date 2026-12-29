@@ -33,7 +33,7 @@
         <Setter Property="Padding" Value="20" />
         <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
         <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrCardEdgeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
@@ -58,7 +58,7 @@
         <Setter Property="Padding" Value="20" />
         <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
         <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrCardEdgeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
@@ -89,7 +89,7 @@
         <Setter Property="Padding" Value="20" />
         <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
         <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrCardEdgeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 </ResourceDictionary>

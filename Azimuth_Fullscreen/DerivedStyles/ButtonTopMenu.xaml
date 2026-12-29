@@ -17,7 +17,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border x:Name="Ring" Margin="-8" CornerRadius="20" BorderThickness="4"
+                        <Border x:Name="Ring" Margin="-8" CornerRadius="{DynamicResource MrRadiusRing}" BorderThickness="4"
                                 BorderBrush="{DynamicResource GlyphBrush}" Visibility="Hidden" />
                         <Border x:Name="MainBorder" CornerRadius="{DynamicResource MrRadius}"
                                 Background="{TemplateBinding Background}"

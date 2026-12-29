@@ -27,10 +27,13 @@
                         <!-- Source holder for the cover; the rounded frame below paints it -->
                         <Image x:Name="PART_ImageCover" Width="0" Height="0" Visibility="Hidden" />
 
-                        <!-- One centred column, 36 between the parts -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <!-- One centred card, 36 between the parts -->
+                        <Border VerticalAlignment="Center" HorizontalAlignment="Center" MinWidth="560" Padding="56,56,56,52"
+                                Background="{DynamicResource OverlayMenuBackgroundBrush}" CornerRadius="{DynamicResource MrRadiusLarge}"
+                                BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}">
+                        <StackPanel>
                             <Border Width="280" Height="420"
-                                    CornerRadius="12" BorderThickness="1"
+                                    CornerRadius="{DynamicResource MrRadius}" BorderThickness="1"
                                     BorderBrush="{DynamicResource MrBorderBrush}">
                                 <Border.Background>
                                     <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}"
@@ -56,6 +59,7 @@
                             <StackPanel x:Name="PART_PanelActionButtons" Orientation="Horizontal"
                                         HorizontalAlignment="Center" Margin="0,36,0,0" />
                         </StackPanel>
+                        </Border>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

@@ -45,7 +45,6 @@
 
     <AlternationConverter x:Key="MrFadeValues"><sys:Double>1</sys:Double><sys:Double>0</sys:Double></AlternationConverter>
     <AlternationConverter x:Key="MrFadeLightValues"><sys:Double>0</sys:Double><sys:Double>1</sys:Double></AlternationConverter>
-    <AlternationConverter x:Key="MrGapValues"><sys:Double>6</sys:Double><sys:Double>22</sys:Double></AlternationConverter>
 
     <!-- Fixed colours on artwork: same in both modes. -->
     <SolidColorBrush x:Key="MrOnArtBrush" Color="#FFFAFAFA" />
@@ -54,6 +53,8 @@
     <SolidColorBrush x:Key="MrRunningBrush" Color="#FF00D492" />
 
     <FontFamily x:Key="MrIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <!-- MrFont is the text font everywhere. Playnite writes its own font setting over FontFamily; the Font option can point MrFont there. -->
+    <FontFamily x:Key="MrFont">Geist, Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="FontFamily">Geist, Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="MonospaceFontFamily">Geist Mono, Cascadia Mono, Consolas</FontFamily>
 
@@ -70,6 +71,24 @@
     <CornerRadius x:Key="MrRadiusSmall">6</CornerRadius>
     <CornerRadius x:Key="MrRadius">8</CornerRadius>
     <CornerRadius x:Key="MrRadiusLarge">12</CornerRadius>
+    <!-- Derived from the three above: inside a 1px outline, rings around covers and buttons, check boxes. The Corners option sets them all. -->
+    <CornerRadius x:Key="MrRadiusInner">11</CornerRadius>
+    <CornerRadius x:Key="MrRadiusInnerTop">11,11,0,0</CornerRadius>
+    <CornerRadius x:Key="MrRadiusGap">10</CornerRadius>
+    <CornerRadius x:Key="MrRadiusRing">12</CornerRadius>
+    <CornerRadius x:Key="MrRadiusFocus">11</CornerRadius>
+    <CornerRadius x:Key="MrRadiusCheck">5</CornerRadius>
+
+    <!-- Defaults of the settings in options.yaml. Keep the two files the same. -->
+    <sys:Double x:Key="MrSidebarWidth">236</sys:Double>
+    <sys:Double x:Key="MrArtHeight">54</sys:Double>
+    <sys:Double x:Key="MrCoverHeight">300</sys:Double>
+    <sys:Double x:Key="MrPanelArtHeight">208</sys:Double>
+    <sys:Boolean x:Key="MrFolderOpen">True</sys:Boolean>
+    <sys:Boolean x:Key="MrMotion">True</sys:Boolean>
+    <Visibility x:Key="MrShowAddGame">Visible</Visibility>
+    <Visibility x:Key="MrShowFullscreen">Visible</Visibility>
+    <Visibility x:Key="MrShowSidebarItems">Visible</Visibility>
     <Thickness x:Key="SidebarItemPadding">0</Thickness>
 
     <!-- Colour resources kept for compatibility. They hold the dark values only; use the brushes below. -->
@@ -122,8 +141,40 @@
     <SolidColorBrush x:Key="WarningBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource WarningValues}}" />
     <SolidColorBrush x:Key="ExpanderBackgroundBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource ExpanderBackgroundValues}}" />
 
-    <!-- Shown only in dark mode, only in light mode, and the gap under the game picture. -->
+    <!-- Shown only in dark mode, and only in light mode. -->
     <Style x:Key="MrOnlyDark" TargetType="FrameworkElement"><Setter Property="Opacity" Value="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrFadeValues}}" /></Style>
     <Style x:Key="MrOnlyLight" TargetType="FrameworkElement"><Setter Property="Opacity" Value="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrFadeLightValues}}" /></Style>
-    <Style x:Key="MrHeroGap" TargetType="FrameworkElement"><Setter Property="Height" Value="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrGapValues}}" /></Style>
+
+    <!-- The background of a card: put <Control Style="{DynamicResource MrCardBack}" /> behind the content.
+         Surface, hairline, a light line along the top edge in dark mode, and a small shadow. The shadow is on its own layer,
+         because an effect on the card itself would blur the text in it. -->
+    <Style x:Key="MrCardBack" TargetType="Control">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Grid>
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                Style="{DynamicResource MrOnlyDark}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Opacity="0.35" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                Style="{DynamicResource MrOnlyLight}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.08" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1" />
+                        <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0"
+                                Style="{DynamicResource MrOnlyDark}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

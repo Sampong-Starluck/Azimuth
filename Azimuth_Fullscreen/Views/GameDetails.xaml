@@ -18,153 +18,264 @@
                           KeyboardNavigation.TabNavigation="Cycle"
                           KeyboardNavigation.ControlTabNavigation="Cycle">
 
-                        <!-- Art area: 560 high. Without a background picture it shows the overlay colour. -->
-                        <Border Height="560" VerticalAlignment="Top"
-                                Background="{DynamicResource OverlayMenuBackgroundBrush}" />
-                        <FadeImage x:Name="PART_ImageBackground"
-                                   Height="560" VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                                   ClipToBounds="True" />
-
-                        <!-- Card: 100 from the sides, 400 from the top, 120 from the bottom. -->
-                        <Border Margin="100,400,100,120" Padding="40"
-                                CornerRadius="16" BorderThickness="1"
-                                BorderBrush="{DynamicResource MrBorderBrush}"
-                                Background="{DynamicResource MrPageBrush}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <!-- Cover width 320 plus the 48 gap to the text -->
-                                    <ColumnDefinition Width="368" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-
-                                <!-- Name: one line, cut with an ellipsis. Grid cells give it a real width, so the ellipsis works. -->
-                                <TextBlock Grid.Column="1" Grid.Row="0"
-                                           Style="{DynamicResource TextBlockBaseStyle}"
-                                           Text="{Binding DisplayName}"
-                                           FontSize="60" FontWeight="Bold"
-                                           LineHeight="63" LineStackingStrategy="BlockLineHeight"
-                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-
-                                <!-- Facts: label 20px muted, value 22px semibold, 56 apart -->
-                                <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Margin="0,28,0,0">
-                                    <StackPanel>
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
-                                                   Foreground="{DynamicResource TextBrushDark}"
-                                                   Text="{DynamicResource LOCTimePlayed}" />
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
-                                                   Margin="0,2,0,0"
-                                                   Text="{Binding Playtime, Converter={StaticResource PlayTimeToStringConverter}}" />
-                                    </StackPanel>
-
-                                    <StackPanel Margin="56,0,0,0">
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
-                                                   Foreground="{DynamicResource TextBrushDark}"
-                                                   Text="{DynamicResource LOCGameLastActivityTitle}" />
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
-                                                   Margin="0,2,0,0"
-                                                   Text="{Binding LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" />
-                                    </StackPanel>
-
-                                    <StackPanel Margin="56,0,0,0">
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
-                                                   Foreground="{DynamicResource TextBrushDark}"
-                                                   Text="{DynamicResource LOCGameReleaseDateTitle}" />
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
-                                                   Margin="0,2,0,0"
-                                                   Text="{Binding ReleaseDate}" />
-                                    </StackPanel>
-
-                                    <StackPanel Margin="56,0,0,0">
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20"
-                                                   Foreground="{DynamicResource TextBrushDark}"
-                                                   Text="{DynamicResource LOCGamePlatformTitle}" />
-                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" FontWeight="SemiBold"
-                                                   Margin="0,2,0,0"
-                                                   Text="{Binding Platforms, Converter={StaticResource ListToStringConverter}}" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- Buttons: 68 high, min 240 wide, 16 apart -->
-                                <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal" Margin="0,31,0,0">
-                                    <ButtonEx x:Name="PART_ButtonContext"
-                                              Style="{StaticResource MrPrimaryButton}"
-                                              MinWidth="240" Margin="0,0,16,0"
-                                              HorizontalContentAlignment="Center">
-                                        <!-- The text comes from code as a string. The icon is Play, or Download when the game is not installed. -->
-                                        <ButtonEx.ContentTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock FontFamily="{DynamicResource MrIconFont}" FontSize="20"
-                                                               VerticalAlignment="Center" Margin="0,0,16,0">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Text" Value="&#xF5B0;" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding DataContext.IsInstalled, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
-                                                                                 Value="False">
-                                                                        <Setter Property="Text" Value="&#xE896;" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ButtonEx.ContentTemplate>
-                                    </ButtonEx>
-
-                                    <ButtonEx x:Name="PART_ButtonOptions"
-                                              Content="{DynamicResource LOCGameOptions}"
-                                              MinWidth="240" HorizontalContentAlignment="Center" />
-                                </StackPanel>
-
-                                <!-- Description: 22px, line height 1.55 (set in DescriptionView.html), max 900 wide, scrolls in the rest of the card -->
-                                <ScrollViewerEx x:Name="PART_ScrollHtmlDescription"
-                                                Grid.Column="1" Grid.Row="3"
-                                                Margin="0,30,0,0"
-                                                CustomScrollAmount="42">
-                                    <HtmlTextView x:Name="PART_HtmlDescription"
-                                                  MaxWidth="920" HorizontalAlignment="Left"
-                                                  HtmlFontSize="22"
-                                                  HtmlFontFamily="{DynamicResource MrFont}"
-                                                  HtmlForeground="{Binding Color, Source={StaticResource MrBodyBrush}}"
-                                                  LinkForeground="{DynamicResource GlyphColor}"
-                                                  FocusVisualStyle="{x:Null}" />
-                                </ScrollViewerEx>
-                            </Grid>
-                        </Border>
-
-                        <!-- Cover: 320x480 at x 141, y 320 (80 above the card). Rounded through an ImageBrush of the hidden PART_ImageCover. -->
-                        <Border Width="320" Height="480" Margin="141,320,0,0"
-                                HorizontalAlignment="Left" VerticalAlignment="Top"
-                                CornerRadius="12" BorderThickness="1" BorderBrush="#29FFFFFF">
-                            <Border.Background>
-                                <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}"
-                                            Stretch="UniformToFill" />
-                            </Border.Background>
-                            <!-- No cover: no frame at all -->
-                            <Border.Style>
-                                <Style TargetType="Border">
+                        <!-- The same parts as the desktop game page: the artwork as a framed picture with the name on it, a Play bar card
+                             with the cover standing in it, then the description and the details as cards. -->
+                        <Grid Margin="64,40,64,104">
+                            <Grid.Resources>
+                                <Style x:Key="MrFactLabel" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                    <Setter Property="FontSize" Value="18" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextBrushDark}" />
+                                </Style>
+                                <Style x:Key="MrFactValue" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                    <Setter Property="FontSize" Value="22" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="Margin" Value="0,2,0,0" />
+                                </Style>
+                                <Style x:Key="MrCardHeading" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                    <Setter Property="FontSize" Value="24" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </Style>
+                                <Style x:Key="MrCardBorder" TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
+                                    <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource MrCardEdgeBrush}" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                </Style>
+                                <Style x:Key="MrDescriptionCard" TargetType="Border" BasedOn="{StaticResource MrCardBorder}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Source, ElementName=PART_ImageCover}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Hidden" />
+                                        <DataTrigger Binding="{Binding Description}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Description}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                        </Border>
+                                <Style x:Key="MrDetailsCard" TargetType="Border" BasedOn="{StaticResource MrCardBorder}">
+                                    <Setter Property="Grid.Column" Value="1" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Description}" Value="{x:Null}">
+                                            <Setter Property="Grid.Column" Value="0" />
+                                            <Setter Property="Grid.ColumnSpan" Value="2" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Description}" Value="">
+                                            <Setter Property="Grid.Column" Value="0" />
+                                            <Setter Property="Grid.ColumnSpan" Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                                <!-- A fact without a value isn't shown. Tag holds the value. -->
+                                <Style x:Key="MrDetailRow" TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <Trigger Property="Tag" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                        <Trigger Property="Tag" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Resources>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="116" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="266" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="36" />
+                            </Grid.ColumnDefinitions>
 
-                        <Image x:Name="PART_ImageCover" Width="0" Height="0" Visibility="Hidden" />
+                            <!-- Artwork -->
+                            <Border x:Name="MrArtShape" Grid.ColumnSpan="4" CornerRadius="{DynamicResource MrRadiusLarge}"
+                                    Background="{DynamicResource OverlayMenuBackgroundBrush}" />
+                            <Grid Grid.ColumnSpan="4" ClipToBounds="True">
+                                <Grid.OpacityMask>
+                                    <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
+                                </Grid.OpacityMask>
+                                <!-- No artwork: a faint cover fills the space -->
+                                <Image Stretch="UniformToFill" Opacity="0.3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                    <Setter Property="Source" Value="{Binding Source, ElementName=PART_ImageCover}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                                <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <!-- Behind the name only: dark at the lower left, clear above and to the right -->
+                                <Rectangle Height="300" VerticalAlignment="Bottom">
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#0009090B" Offset="0" />
+                                            <GradientStop Color="#8C09090B" Offset="0.5" />
+                                            <GradientStop Color="#D909090B" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                    <Rectangle.OpacityMask>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#FF000000" Offset="0.5" />
+                                            <GradientStop Color="#33000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Grid>
+                            <Border Grid.ColumnSpan="4" CornerRadius="{DynamicResource MrRadiusLarge}" IsHitTestVisible="False"
+                                    BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}" />
 
-                        <!-- Hint bar: 100 high, 100 side padding. Confirm and cancel swap when the setting is on. -->
-                        <Grid Height="100" VerticalAlignment="Bottom" Margin="100,0,100,0">
+                            <!-- Play bar -->
+                            <Border Grid.Row="2" Grid.ColumnSpan="4" Style="{StaticResource MrCardBorder}" />
+
+                            <!-- Cover: the whole picture in its own shape. The image sets the size, the border draws it with round corners. -->
+                            <Grid Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Margin="0,0,40,24" VerticalAlignment="Bottom">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Source, ElementName=PART_ImageCover}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Image x:Name="PART_ImageCover" MaxWidth="330" MaxHeight="420" Stretch="Uniform" Opacity="0" />
+                                <Border CornerRadius="{DynamicResource MrRadius}" Background="{DynamicResource OverlayMenuBackgroundBrush}">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.55" />
+                                    </Border.Effect>
+                                </Border>
+                                <Border CornerRadius="{DynamicResource MrRadius}" RenderOptions.BitmapScalingMode="Fant">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}" Stretch="Fill" />
+                                    </Border.Background>
+                                </Border>
+                                <Border CornerRadius="{DynamicResource MrRadius}" BorderThickness="1" BorderBrush="#29FFFFFF" />
+                            </Grid>
+
+                            <!-- Name, at the lower edge of the artwork -->
+                            <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,28">
+                                <TextBlock Style="{DynamicResource TextBlockBaseStyle}"
+                                           Text="{Binding DisplayName}"
+                                           FontSize="60" FontWeight="Bold"
+                                           LineHeight="66" LineStackingStrategy="BlockLineHeight" MaxHeight="132"
+                                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                                <StackPanel Margin="0,8,0,0" Style="{StaticResource MrDetailRow}" Tag="{Binding Developers, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}">
+                                    <TextBlock Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource MrBodyBrush}"
+                                               TextTrimming="CharacterEllipsis" Text="{Binding Developers, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Buttons (68 high, 16 apart) and the main facts -->
+                            <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ButtonEx x:Name="PART_ButtonContext"
+                                                  Style="{StaticResource MrPrimaryButton}"
+                                                  MinWidth="240" Margin="0,0,16,0"
+                                                  HorizontalContentAlignment="Center">
+                                            <!-- The text comes from code as a string. The icon is Play, or Download when the game is not installed. -->
+                                            <ButtonEx.ContentTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock FontFamily="{DynamicResource MrIconFont}" FontSize="20"
+                                                                   VerticalAlignment="Center" Margin="0,0,16,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="&#xF5B0;" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding DataContext.IsInstalled, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                                                                     Value="False">
+                                                                            <Setter Property="Text" Value="&#xE896;" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ButtonEx.ContentTemplate>
+                                        </ButtonEx>
+
+                                        <ButtonEx x:Name="PART_ButtonOptions"
+                                                  Content="{DynamicResource LOCGameOptions}"
+                                                  MinWidth="240" HorizontalContentAlignment="Center" />
+                                <StackPanel Margin="48,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCTimePlayed}" />
+                                    <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding Playtime, Converter={StaticResource PlayTimeToStringConverter}}" />
+                                </StackPanel>
+                                <StackPanel Margin="48,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGameLastActivityTitle}" />
+                                    <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" />
+                                </StackPanel>
+                                <StackPanel Margin="48,0,0,0" VerticalAlignment="Center" Style="{StaticResource MrDetailRow}" Tag="{Binding ReleaseDate}">
+                                    <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGameReleaseDateTitle}" />
+                                    <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding ReleaseDate}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Description and details. Without a description, the details use the whole width. -->
+                            <Grid Grid.Row="4" Grid.ColumnSpan="4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="610" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource MrDescriptionCard}" Margin="0,0,12,0">
+                                    <DockPanel Margin="35,24,16,20">
+                                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource MrCardHeading}" Margin="0,0,0,10" Text="{DynamicResource LOCGameDescriptionTitle}" />
+                                        <!-- 22px, line height 1.55 (set in DescriptionView.html); long texts scroll -->
+                                        <ScrollViewerEx x:Name="PART_ScrollHtmlDescription" CustomScrollAmount="42">
+                                            <HtmlTextView x:Name="PART_HtmlDescription"
+                                                          MaxWidth="1100" HorizontalAlignment="Left"
+                                                          HtmlFontSize="22"
+                                                          HtmlFontFamily="{DynamicResource MrFont}"
+                                                          HtmlForeground="{Binding Color, Source={StaticResource MrBodyBrush}}"
+                                                          LinkForeground="{DynamicResource GlyphColor}"
+                                                          FocusVisualStyle="{x:Null}" />
+                                        </ScrollViewerEx>
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource MrDetailsCard}">
+                                    <Grid Margin="35,24,24,20">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.ColumnSpan="3" Style="{StaticResource MrCardHeading}" Margin="0,0,0,14" Text="{DynamicResource LOCGameDetails}" />
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Style="{StaticResource MrDetailRow}" Tag="{Binding Platforms, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}">
+                                        <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGamePlatformTitle}" />
+                                        <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding Platforms, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" TextWrapping="Wrap" MaxHeight="58" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Style="{StaticResource MrDetailRow}" Tag="{Binding Genres, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}">
+                                        <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGenreLabel}" />
+                                        <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding Genres, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" TextWrapping="Wrap" MaxHeight="58" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource MrDetailRow}" Tag="{Binding Publishers, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}">
+                                        <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCPublisherLabel}" />
+                                        <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding Publishers, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" TextWrapping="Wrap" MaxHeight="58" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.Column="2" Style="{StaticResource MrDetailRow}" Tag="{Binding CommunityScore}">
+                                        <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCCommunityScore}" />
+                                        <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding CommunityScore}" />
+                                    </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <!-- Hint bar: 100 high, 64 side padding. Confirm and cancel swap when the setting is on. -->
+                        <Grid Height="100" VerticalAlignment="Bottom" Margin="64,0,64,0" Visibility="{DynamicResource MrShowHints}">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <ContentControl Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" Focusable="False">
                                     <ContentControl.Style>

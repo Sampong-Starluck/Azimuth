@@ -16,7 +16,7 @@
                                Stretch="{Settings CoverArtStretch}" />
 
                         <!-- The cover: rounded corners through the border's clip -->
-                        <Border CornerRadius="12">
+                        <Border CornerRadius="{DynamicResource MrRadius}">
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}"
                                             Stretch="{Binding Stretch, ElementName=PART_ImageCover}" />
@@ -24,10 +24,10 @@
                         </Border>
 
                         <Border x:Name="BorderDarken" Visibility="Collapsed"
-                                Background="#99000000" CornerRadius="12" />
+                                Background="#99000000" CornerRadius="{DynamicResource MrRadius}" />
 
                         <!-- Game name on a strip along the bottom of the cover -->
-                        <Border VerticalAlignment="Bottom" CornerRadius="0,0,12,12"
+                        <Border VerticalAlignment="Bottom" CornerRadius="{DynamicResource MrRadiusBottom}"
                                 Background="#B809090B"
                                 Visibility="{Settings Fullscreen.ShowGameTitles}">
                             <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap"
@@ -39,7 +39,7 @@
 
                         <!-- Not installed: download badge at the top right -->
                         <Border x:Name="BorderInstallBadge" Visibility="Collapsed"
-                                Width="24" Height="24" CornerRadius="6"
+                                Width="24" Height="24" CornerRadius="{DynamicResource MrRadiusSmall}"
                                 Margin="0,8,8,0" HorizontalAlignment="Right" VerticalAlignment="Top"
                                 Background="{DynamicResource MainBackgourndBrush}">
                             <TextBlock Text="&#xE896;" FontFamily="{DynamicResource MrIconFont}"

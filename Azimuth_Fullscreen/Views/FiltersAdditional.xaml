@@ -1,16 +1,17 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Same panel as the filters: 480 wide, full height, 1px line on the right -->
+    <!-- Same card as the filters -->
     <Style TargetType="{x:Type FiltersAdditional}">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type FiltersAdditional}">
-                    <DockPanel Background="{DynamicResource OverlayMenuBackgroundBrush}"
-                               Width="{DynamicResource FilterPanelWidth}"
+                    <DockPanel Width="{DynamicResource FilterPanelWidth}"
                                x:Name="PART_MenuHost">
-                        <Border BorderThickness="0,0,1,0" BorderBrush="{DynamicResource MrBorderBrush}"
-                                Padding="20,24,20,24">
+                        <Border Background="{DynamicResource OverlayMenuBackgroundBrush}"
+                                Margin="24,24,0,24" CornerRadius="{DynamicResource MrRadiusLarge}"
+                                BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}"
+                                Padding="12,24,12,24">
                             <DockPanel>
                                 <!-- Back to the filters: quiet button, 52 high, 14 below -->
                                 <ButtonEx x:Name="PART_ButtonBack" DockPanel.Dock="Top"

@@ -14,9 +14,21 @@
                                     d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
 
                             <Grid Width="{Settings GridItemWidth}" Height="{Settings GridItemHeight}">
-                                <!-- selection: 2px page gap, then 2px accent ring; drawn outside the cover -->
-                                <Border x:Name="SelectionGap" Margin="-2" CornerRadius="10" Background="{DynamicResource MrPageBrush}"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /></Style></Border.Style></Border>
-                                <Border x:Name="SelectionRing" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource GlyphBrush}"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /></Style></Border.Style></Border>
+                                <!-- selection: 2px gap in the colour behind the cover (the page, or the card of a group), then 2px accent ring; drawn outside the cover -->
+                                <Border x:Name="SelectionGap" Margin="-2" CornerRadius="{DynamicResource MrRadiusGap}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Setter Property="Background" Value="{DynamicResource MrPageBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsGrouping, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource MrCardBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                                <Border x:Name="SelectionRing" Margin="-4" CornerRadius="{DynamicResource MrRadiusRing}" BorderThickness="2" BorderBrush="{DynamicResource GlyphBrush}"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /></Style></Border.Style></Border>
 
                                 <Grid x:Name="CoverClip">
                                     <!-- rounds the whole cover, not only the picture -->
@@ -24,7 +36,7 @@
                                         <VisualBrush Stretch="Fill" ViewboxUnits="RelativeToBoundingBox" Viewbox="0,0,1,1"
                                                      ViewportUnits="RelativeToBoundingBox" Viewport="0,0,1,1">
                                             <VisualBrush.Visual>
-                                                <Border Background="White" CornerRadius="8"
+                                                <Border Background="White" CornerRadius="{DynamicResource MrRadius}"
                                                         Width="{Settings GridItemWidth}" Height="{Settings GridItemHeight}" />
                                             </VisualBrush.Visual>
                                         </VisualBrush>
@@ -44,7 +56,7 @@
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
 
-                                    <!-- hover: gradient over the bottom 62%, name, play time, accent button -->
+                                    <!-- hover: gradient over the bottom 62%, name, play time, details button, accent button -->
                                     <Grid x:Name="BorderMouseOver"><Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" /></Style></Grid.Style>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="38*" />
@@ -59,29 +71,47 @@
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                         </Border>
-                                        <Grid Grid.Row="1" VerticalAlignment="Bottom" Margin="10,0,8,10">
+                                        <Grid Grid.RowSpan="2" VerticalAlignment="Bottom" Margin="10,0,8,10">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding DisplayName}"
-                                                           Foreground="{DynamicResource MrOnArtBrush}"
-                                                           FontSize="13" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Foreground="{DynamicResource MrOnArtMutedBrush}"
-                                                           FontSize="12"
-                                                           Text="{Binding Playtime, Mode=OneWay, Converter={x:Static pcon:PlayTimeToStringConverter.Instance}, ConverterParameter={Settings PlaytimeUseDaysFormat}}" />
-                                            </StackPanel>
-                                            <Button Name="PART_ButtonInfo" Visibility="Collapsed" />
-                                            <Button Name="PART_ButtonPlay" Grid.Column="1" Tag="play"
+                                            <TextBlock Grid.ColumnSpan="3" Text="{Binding DisplayName}"
+                                                       Foreground="{DynamicResource MrOnArtBrush}"
+                                                       FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Row="1" Foreground="{DynamicResource MrOnArtMutedBrush}"
+                                                       FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding Playtime, Mode=OneWay, Converter={x:Static pcon:PlayTimeToStringConverter.Instance}, ConverterParameter={Settings PlaytimeUseDaysFormat}}" />
+                                            <!-- opens the side panel; Playnite's code gives it the command, so keep it visible -->
+                                            <Button Name="PART_ButtonInfo" Grid.Row="1" Grid.Column="1" Margin="0,0,6,0" ToolTip="{DynamicResource LOCGameDetails}"
+                                                    Width="34" Height="34" Content="&#xe946;"
+                                                    FontFamily="{DynamicResource MrIconFont}" FontSize="14"
+                                                    Foreground="{DynamicResource MrOnArtBrush}"
+                                                    Focusable="False" VerticalAlignment="Bottom">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="#40FFFFFF" CornerRadius="{DynamicResource MrRadius}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <Button Name="PART_ButtonPlay" Grid.Row="1" Grid.Column="2" Tag="play"
                                                     Width="34" Height="34" Content="&#xe768;"
                                                     FontFamily="{DynamicResource MrIconFont}" FontSize="14"
                                                     Foreground="{DynamicResource TextBrushDark}"
                                                     Focusable="False" VerticalAlignment="Bottom">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border Background="{DynamicResource GlyphBrush}" CornerRadius="8">
+                                                        <Border Background="{DynamicResource GlyphBrush}" CornerRadius="{DynamicResource MrRadius}">
                                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                               TextElement.Foreground="{TemplateBinding Foreground}" />
                                                         </Border>
@@ -93,7 +123,7 @@
 
                                     <!-- running tag -->
                                     <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0"
-                                            Height="24" CornerRadius="6" Padding="8,0"
+                                            Height="24" CornerRadius="{DynamicResource MrRadiusSmall}" Padding="8,0"
                                             Background="{DynamicResource MrArtScrimBrush}">
                                         <Border.Style>
                                             <Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
@@ -112,7 +142,7 @@
 
                                     <!-- favourite -->
                                     <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0"
-                                            Width="24" Height="24" CornerRadius="6"
+                                            Width="24" Height="24" CornerRadius="{DynamicResource MrRadiusSmall}"
                                             Background="{DynamicResource MrArtScrimBrush}">
                                         <Border.Style>
                                             <Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
@@ -128,7 +158,7 @@
                                     </Border>
 
                                     <!-- 1px inner line on the cover -->
-                                    <Border BorderThickness="1" CornerRadius="8" BorderBrush="{DynamicResource PanelSeparatorBrush}"
+                                    <Border BorderThickness="1" CornerRadius="{DynamicResource MrRadius}" BorderBrush="{DynamicResource PanelSeparatorBrush}"
                                             IsHitTestVisible="False" />
                                 </Grid>
 

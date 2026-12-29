@@ -18,7 +18,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="PART_Back" CornerRadius="8" Background="{TemplateBinding Background}"
+                    <Border x:Name="PART_Back" CornerRadius="{DynamicResource MrRadius}" Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter VerticalAlignment="Center" />
                     </Border>
@@ -65,7 +65,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="PART_Back" CornerRadius="6" Background="{TemplateBinding Background}"
+                    <Border x:Name="PART_Back" CornerRadius="{DynamicResource MrRadiusSmall}" Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter VerticalAlignment="Center" />
                     </Border>
@@ -106,7 +106,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="PART_Back" CornerRadius="8" Background="{TemplateBinding Background}">
+                    <Border x:Name="PART_Back" CornerRadius="{DynamicResource MrRadius}" Background="{TemplateBinding Background}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -124,7 +124,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Left and right layout: a column with the library row, the folder, the other items and the footer -->
+    <!-- Left and right layout: a column with the library row, the folder and the footer (with Statistics and extension items) -->
     <ControlTemplate x:Key="MrSidebarVerticalTemplate" TargetType="{x:Type Sidebar}">
         <Border x:Name="BorderContentHolder" Background="{DynamicResource WindowBackgourndBrush}"
                 BorderThickness="0">
@@ -133,7 +133,6 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition x:Name="RowFolder" Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition x:Name="RowSpacer" Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -156,6 +155,21 @@
                                    VerticalAlignment="Center" />
                     </Grid>
                 </Border>
+
+                <!-- The open folder is a card: the Library row is its title, and everything under Library lies inside it.
+                     4px outside the rows, so its 12px corner and the rows' 8px corner have the same centre. -->
+                <Grid Grid.Row="1" Grid.RowSpan="2" Margin="-4,-4,-4,0" IsHitTestVisible="False">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=PART_FolderToggle}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Control Style="{DynamicResource MrCardBack}" />
+                </Grid>
 
                 <!-- Library row: no background; the fold chevron opens the folder -->
                 <Grid Grid.Row="1" x:Name="PART_LibraryRow">
@@ -184,12 +198,12 @@
                             </TextBlock>
                         </StackPanel>
                     </Button>
-                    <ToggleButton x:Name="PART_FolderToggle" Grid.Column="1" IsChecked="True"
+                    <ToggleButton x:Name="PART_FolderToggle" Grid.Column="1" IsChecked="{DynamicResource MrFolderOpen}"
                                   Style="{StaticResource MrSidebarFoldToggle}" />
                 </Grid>
 
                 <!-- Folder: saved filters in grid and list view, the game list in details view -->
-                <Border x:Name="PART_Folder" Grid.Row="2" Margin="0,4,0,0">
+                <Border x:Name="PART_Folder" Grid.Row="2" Margin="0,2,0,5">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Visibility" Value="Visible" />
@@ -265,18 +279,12 @@
                     </Grid>
                 </Border>
 
-                <!-- Statistics and extension items -->
-                <ScrollViewer Grid.Row="3" x:Name="ScrollSidebarItems" Margin="0,4,0,0"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                              MaxHeight="240">
-                    <StackPanel x:Name="PART_PanelSideBarItems" Orientation="Vertical" />
-                </ScrollViewer>
 
                 <!-- Footer -->
-                <Border Grid.Row="5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}"
+                <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}"
                         Margin="0,12,0,0" Padding="0,8,0,0">
                     <StackPanel>
-                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding AddCustomGameCommand}" Margin="0,0,0,2">
+                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding AddCustomGameCommand}" Visibility="{DynamicResource MrShowAddGame}" Margin="0,0,0,2">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -287,7 +295,7 @@
                                            Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Grid>
                         </Button>
-                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding OpenFullScreenCommand}" Margin="0,0,0,2">
+                        <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding OpenFullScreenCommand}" Visibility="{DynamicResource MrShowFullscreen}" Margin="0,0,0,2">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -298,6 +306,11 @@
                                            Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </Grid>
                         </Button>
+                        <!-- Statistics and extension items -->
+                        <ScrollViewer x:Name="ScrollSidebarItems" MaxHeight="240" Visibility="{DynamicResource MrShowSidebarItems}"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="PART_PanelSideBarItems" Orientation="Vertical" />
+                        </ScrollViewer>
                         <Button Style="{StaticResource MrSidebarRowButton}" Command="{Binding OpenSettingsCommand}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -347,7 +360,7 @@
     </ControlTemplate>
 
     <Style TargetType="{x:Type Sidebar}">
-        <Setter Property="Width" Value="236" />
+        <Setter Property="Width" Value="{DynamicResource MrSidebarWidth}" />
         <Setter Property="Template" Value="{StaticResource MrSidebarVerticalTemplate}" />
         <Style.Triggers>
             <DataTrigger Binding="{Settings SidebarPosition}" Value="Top">

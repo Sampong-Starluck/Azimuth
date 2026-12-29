@@ -19,7 +19,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="PART_Row" Height="52" Padding="17,0" CornerRadius="12"
+                    <Border x:Name="PART_Row" Height="52" Padding="17,0" CornerRadius="{DynamicResource MrRadius}"
                             BorderThickness="3" BorderBrush="Transparent" Background="{TemplateBinding Background}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -58,7 +58,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBoxEx">
-                    <Border x:Name="PART_Row" Height="50" Padding="17,0" CornerRadius="12"
+                    <Border x:Name="PART_Row" Height="50" Padding="17,0" CornerRadius="{DynamicResource MrRadius}"
                             BorderThickness="3" BorderBrush="Transparent" Background="Transparent">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -69,7 +69,7 @@
                                        Foreground="{TemplateBinding Foreground}"
                                        FontFamily="{TemplateBinding FontFamily}"
                                        FontSize="{TemplateBinding FontSize}" />
-                            <Border x:Name="PART_Box" Grid.Column="1" Width="34" Height="34" CornerRadius="8"
+                            <Border x:Name="PART_Box" Grid.Column="1" Width="34" Height="34" CornerRadius="{DynamicResource MrRadiusCheck}"
                                     BorderThickness="2" BorderBrush="{DynamicResource MrCheckBorderBrush}"
                                     Background="Transparent">
                                 <TextBlock x:Name="PART_Mark" Text="&#xE73E;" FontFamily="{DynamicResource MrIconFont}"
@@ -164,15 +164,19 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Panel: 480 wide, full height (its column in the main view), 1px line on the right -->
+    <!-- Card in a 480 wide column of the main view, 24 from the left, top and bottom. It slides in from the left. -->
     <Style TargetType="{x:Type Filters}">
+        <!-- The "Slide panels in" setting -->
+        <Setter Property="Tag" Value="{DynamicResource MrMotion}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Filters}">
+                    <Grid x:Name="MrCard" Width="{DynamicResource FilterPanelWidth}">
+                    <Grid.RenderTransform><TranslateTransform /></Grid.RenderTransform>
                     <Border Background="{DynamicResource OverlayMenuBackgroundBrush}"
-                            Width="{DynamicResource FilterPanelWidth}"
-                            BorderThickness="0,0,1,0" BorderBrush="{DynamicResource MrBorderBrush}"
-                            Padding="20,24,20,24">
+                            Margin="24,24,0,24" CornerRadius="{DynamicResource MrRadiusLarge}"
+                            BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}"
+                            Padding="12,24,12,24">
                         <ItemsControlEx x:Name="PART_ItemsHost" Focusable="False"
                                         KeyboardNavigation.DirectionalNavigation="Once">
                             <ItemsControl.ItemsPanel>
@@ -192,6 +196,27 @@
                             </ItemsControl.Template>
                         </ItemsControlEx>
                     </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- A data trigger: Playnite shows the panel before its template is ready, and a plain MultiTrigger fails then -->
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="MrCard" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         From="-120" To="0" Duration="0:0:0.25">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="MrCard" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

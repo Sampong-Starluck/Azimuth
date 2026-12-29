@@ -16,7 +16,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBoxEx">
                     <Grid Height="56">
-                    <Border x:Name="PART_Tab" Padding="27,0" CornerRadius="12" Background="Transparent">
+                    <Border x:Name="PART_Tab" Padding="27,0" CornerRadius="{DynamicResource MrRadius}" Background="Transparent">
                         <TextBlock x:Name="PART_Text" Text="{Binding Name}"
                                    VerticalAlignment="Center"
                                    Foreground="{TemplateBinding Foreground}"
@@ -24,7 +24,7 @@
                                    FontSize="{TemplateBinding FontSize}"
                                    FontWeight="{TemplateBinding FontWeight}" />
                     </Border>
-                    <Border x:Name="PART_Ring" CornerRadius="12" BorderThickness="3" Visibility="Hidden"
+                    <Border x:Name="PART_Ring" CornerRadius="{DynamicResource MrRadius}" BorderThickness="3" Visibility="Hidden"
                             BorderBrush="{DynamicResource SelectionBrush}" />
                     </Grid>
                     <ControlTemplate.Triggers>

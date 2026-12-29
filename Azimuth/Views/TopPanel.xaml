@@ -100,7 +100,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Border x:Name="PART_Back" Background="{TemplateBinding Background}" CornerRadius="8">
+                    <Border x:Name="PART_Back" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource MrRadius}">
                         <TextBlock x:Name="PART_Icon" Text="&#xE71C;" FontFamily="{DynamicResource MrIconFont}" FontSize="18"
                                    Foreground="{TemplateBinding Foreground}"
                                    VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -136,7 +136,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="PART_Back" Background="{TemplateBinding Background}" CornerRadius="8">
+                    <Border x:Name="PART_Back" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource MrRadius}">
                         <Grid>
                             <TextBlock Text="&#xEA8F;" FontFamily="{DynamicResource MrIconFont}" FontSize="18"
                                        Foreground="{TemplateBinding Foreground}"

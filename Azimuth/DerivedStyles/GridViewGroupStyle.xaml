@@ -8,8 +8,11 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type GroupItem}">
+                    <!-- Each group is a card: its name is the title, the covers lie inside. 12 to the next card and to the scroll bar. -->
+                    <Grid Margin="0,0,12,12">
+                    <Control Style="{DynamicResource MrCardBack}" />
                     <ExpanderEx BorderThickness="0" SaveGameGroupId="{Binding Name, Mode=OneWay}"
-                                IsExpanded="True" Background="Transparent" Padding="0,6,0,0">
+                                IsExpanded="True" Background="Transparent" Padding="10,11,14,11">
                         <ExpanderEx.Header>
                             <DockPanel Background="Transparent">
                                 <DockPanel.ContextMenu>
@@ -41,8 +44,9 @@
                                            Visibility="{Settings ShowGroupCount}"/>
                             </DockPanel>
                         </ExpanderEx.Header>
-                        <ItemsPresenter Margin="0,-7,0,0" />
+                        <ItemsPresenter Margin="8,-12,8,10" />
                     </ExpanderEx>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

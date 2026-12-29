@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Option of the Theme Options extension: the font of Windows. -->
+    <FontFamily x:Key="MrFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontTitilliumWeb">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontTitilliumWebLight">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontTitilliumWebBold">Segoe UI Variable Display, Segoe UI</FontFamily>
+</ResourceDictionary>

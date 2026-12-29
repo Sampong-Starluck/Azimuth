@@ -15,7 +15,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ListBoxItem}">
                     <Grid>
-                        <Border x:Name="PART_Back" CornerRadius="6" />
+                        <Border x:Name="PART_Back" CornerRadius="{DynamicResource MrRadiusSmall}" />
                         <Border x:Name="PART_Bar" Visibility="Collapsed" Width="3" Height="17" CornerRadius="1.5"
                                 Background="{DynamicResource GlyphBrush}"
                                 HorizontalAlignment="Left" VerticalAlignment="Center" />

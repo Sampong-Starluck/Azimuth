@@ -4,7 +4,7 @@
     <!-- Links read as text; on hover they take the accent and are underlined -->
     <Style TargetType="{x:Type Hyperlink}">
         <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
-        <Setter Property="FontFamily" Value="{DynamicResource FontFamily}" />
+        <Setter Property="FontFamily" Value="{DynamicResource MrFont}" />
         <Setter Property="Foreground" Value="{DynamicResource GlyphBrush}" />
         <Setter Property="TextDecorations" Value="{x:Null}" />
         <Style.Triggers>

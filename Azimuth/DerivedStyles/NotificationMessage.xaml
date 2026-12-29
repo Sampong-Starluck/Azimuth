@@ -10,7 +10,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="PART_Card" Background="{DynamicResource MrCardBrush}"
+                    <Border x:Name="PART_Card" Background="{DynamicResource MrChipBrush}"
                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1"
                             CornerRadius="{DynamicResource MrRadius}" Padding="12"
                             d:DataContext="{x:Static DesignMainViewModel.DesignNotificationIntance}">

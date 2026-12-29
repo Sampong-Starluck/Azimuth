@@ -36,5 +36,4 @@
     <SolidColorBrush x:Key="ExpanderBackgroundBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource ExpanderBackgroundValues}}" />
     <Style x:Key="MrOnlyDark" TargetType="FrameworkElement"><Setter Property="Opacity" Value="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrFadeValues}}" /></Style>
     <Style x:Key="MrOnlyLight" TargetType="FrameworkElement"><Setter Property="Opacity" Value="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrFadeLightValues}}" /></Style>
-    <Style x:Key="MrHeroGap" TargetType="FrameworkElement"><Setter Property="Height" Value="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrGapValues}}" /></Style>
 </ResourceDictionary>

@@ -9,35 +9,75 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Main}">
                     <ControlTemplate.Resources>
-                        <!-- Bars start 40 from the filter panels (480 wide) when a panel is open, else 100 -->
+                        <!-- Bars start 40 from the filter panels (480 wide) when a panel is open, else 64 -->
                         <Style x:Key="MrBarArea" TargetType="Grid">
-                            <Setter Property="Margin" Value="100,0,100,0" />
+                            <Setter Property="Margin" Value="64,0,64,0" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding FilterPanelVisible}" Value="True">
-                                    <Setter Property="Margin" Value="40,0,100,0" />
+                                    <Setter Property="Margin" Value="40,0,64,0" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding FilterAdditionalPanelVisible}" Value="True">
-                                    <Setter Property="Margin" Value="40,0,100,0" />
+                                    <Setter Property="Margin" Value="40,0,64,0" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding SubFilterVisible}" Value="True">
-                                    <Setter Property="Margin" Value="40,0,100,0" />
+                                    <Setter Property="Margin" Value="40,0,64,0" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
 
+                        <!-- The covers. They sit right of the game panel, or use the whole width while a filter panel is open.
+                             936 high at the 1080 design height, so the fades below are at fixed places. Four 3:4 covers fit on a 16:10 screen,
+                             with room for the focus ring. -->
                         <Style x:Key="MrListArea" TargetType="Grid">
-                            <Setter Property="Margin" Value="100,60,100,50" />
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="Margin" Value="0,76,36,68" />
                             <Style.Triggers>
+                                <!-- Game card turned off: the covers use the whole width -->
+                                <DataTrigger Binding="{Binding IsEnabled, ElementName=MrCardOn}" Value="False">
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="36,76,36,68" />
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding FilterPanelVisible}" Value="True">
-                                    <Setter Property="Margin" Value="40,60,100,50" />
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="40,76,64,68" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding FilterAdditionalPanelVisible}" Value="True">
-                                    <Setter Property="Margin" Value="40,60,100,50" />
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="40,76,64,68" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding SubFilterVisible}" Value="True">
-                                    <Setter Property="Margin" Value="40,60,100,50" />
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    <Setter Property="Margin" Value="40,76,64,68" />
                                 </DataTrigger>
                             </Style.Triggers>
+                        </Style>
+
+                        <!-- A fact without a value isn't shown. Tag holds the value. -->
+                        <Style x:Key="MrFact" TargetType="StackPanel">
+                            <Style.Triggers>
+                                <Trigger Property="Tag" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Tag" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+
+                        <!-- One fact in the game panel: label above value -->
+                        <Style x:Key="MrFactLabel" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                            <Setter Property="FontSize" Value="18" />
+                            <Setter Property="Foreground" Value="{DynamicResource MrBodyBrush}" />
+                        </Style>
+                        <Style x:Key="MrFactValue" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                            <Setter Property="FontSize" Value="22" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            <Setter Property="Margin" Value="0,2,0,0" />
                         </Style>
 
                         <!-- Game buttons hide while a filter panel is open; the filter hints show instead -->
@@ -69,28 +109,6 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-
-                        <!-- The game name is hidden while Playnite works and while a filter panel is open -->
-                        <Style x:Key="MrSelectedGameName" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
-                            <Setter Property="FontSize" Value="22" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                            <Setter Property="VerticalAlignment" Value="Center" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ProgressActive}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding FilterPanelVisible}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding FilterAdditionalPanelVisible}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding SubFilterVisible}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
                     </ControlTemplate.Resources>
 
                     <Grid x:Name="PART_MainHost"
@@ -108,9 +126,6 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <FadeImage x:Name="PART_ImageBackground" Grid.RowSpan="3" Grid.ColumnSpan="2"
-                                       HorizontalAlignment="Center" VerticalAlignment="Top"/>
-
                             <!-- Filter panels: full height, first column; the column is empty while they are closed -->
                             <DockPanel Grid.Column="0" Grid.RowSpan="3" LastChildFill="False">
                                 <Filters x:Name="PART_ElemFilters"
@@ -123,13 +138,138 @@
                                             DockPanel.Dock="Left" Focusable="False" />
                             </DockPanel>
 
-                            <!-- Game list: behind the bars -->
-                            <Grid Grid.Column="1" Grid.RowSpan="3" Style="{StaticResource MrListArea}">
-                                <ListBoxEx x:Name="PART_ListGameItems"
-                                           Background="Transparent" BorderThickness="0"
-                                           ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                                           ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                                           KeyboardNavigation.DirectionalNavigation="Once" />
+                            <!-- Game panel (about a third) and covers -->
+                            <Grid Grid.Column="1" Grid.RowSpan="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="31.25*" />
+                                    <ColumnDefinition Width="68.75*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Draws nothing. IsEnabled = the "Show the selected game" setting -->
+                                <Border x:Name="MrCardOn" IsEnabled="{DynamicResource MrShowGameCard}" IsHitTestVisible="False" />
+
+                                <!-- The selected game is a card: the artwork fills its top, name and facts are below. Playnite's background
+                                     settings (on or off, blur, darkening) apply to the artwork. -->
+                                <Grid x:Name="MrGameCard" Margin="64,132,28,116" DataContext="{Binding SelectedGame}">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Style.Triggers>
+                                                <Trigger Property="DataContext" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsEnabled, ElementName=MrCardOn}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding DataContext.FilterPanelVisible, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding DataContext.FilterAdditionalPanelVisible, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding DataContext.SubFilterVisible, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.RowSpan="2" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource OverlayMenuBackgroundBrush}" />
+
+                                    <!-- The shape that cuts the artwork to the card's round upper corners -->
+                                    <Border x:Name="MrArtShape" Margin="1,1,1,0" CornerRadius="{DynamicResource MrRadiusInnerTop}" Background="{DynamicResource ControlBackgroundBrush}" />
+                                    <Grid Margin="1,1,1,0" ClipToBounds="True">
+                                        <Grid.OpacityMask>
+                                            <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
+                                        </Grid.OpacityMask>
+                                        <!-- No artwork: a faint cover fills the space -->
+                                        <Image Stretch="UniformToFill" Opacity="0.35" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                            <Setter Property="Source" Value="{Binding CoverImageObject}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
+                                        <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <!-- The lowest part fades into the card -->
+                                        <Rectangle Height="120" VerticalAlignment="Bottom" Margin="0,0,0,-1">
+                                            <Rectangle.Fill>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#0018181B" Offset="0" />
+                                                    <GradientStop Color="#FF18181B" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Rectangle.Fill>
+                                        </Rectangle>
+                                    </Grid>
+
+                                    <StackPanel Grid.Row="1" Margin="32,8,24,32">
+                                    <TextBlock Text="{Binding DisplayName}" Style="{DynamicResource TextBlockBaseStyle}"
+                                               FontSize="40" FontWeight="Bold" LineHeight="46" LineStackingStrategy="BlockLineHeight"
+                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="138" />
+                                    <TextBlock Text="{Binding Genres, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}"
+                                               Style="{StaticResource MrFactLabel}" FontSize="20" Margin="0,8,0,0"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <Border Height="1" Margin="0,24,8,0" Background="{DynamicResource MrHairlineBrush}" />
+                                    <Grid Margin="0,22,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="20" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCTimePlayed}" />
+                                            <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding Playtime, Converter={StaticResource PlayTimeToStringConverter}}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGameLastActivityTitle}" />
+                                            <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Style="{StaticResource MrFact}" Tag="{Binding Platforms, Converter={StaticResource ListToStringConverter}}">
+                                            <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGamePlatformTitle}" />
+                                            <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding Platforms, Converter={StaticResource ListToStringConverter}, ConverterParameter=', '}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="2" Style="{StaticResource MrFact}" Tag="{Binding ReleaseDate}">
+                                            <TextBlock Style="{StaticResource MrFactLabel}" Text="{DynamicResource LOCGameReleaseDateTitle}" />
+                                            <TextBlock Style="{StaticResource MrFactValue}" Text="{Binding ReleaseDate}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    </StackPanel>
+
+                                    <Border Grid.RowSpan="2" CornerRadius="{DynamicResource MrRadiusLarge}" IsHitTestVisible="False"
+                                            BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}" />
+                                </Grid>
+
+                                <!-- Covers: they fade out under the top and bottom bars, which have no background of their own -->
+                                <Grid Style="{StaticResource MrListArea}">
+                                    <Grid.OpacityMask>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0.013" />
+                                            <GradientStop Color="#FF000000" Offset="0.055" />
+                                            <GradientStop Color="#FF000000" Offset="0.93" />
+                                            <GradientStop Color="#00000000" Offset="0.968" />
+                                        </LinearGradientBrush>
+                                    </Grid.OpacityMask>
+
+                                    <ListBoxEx x:Name="PART_ListGameItems"
+                                               Background="Transparent" BorderThickness="0"
+                                               ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                               ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                                               KeyboardNavigation.DirectionalNavigation="Once" />
+                                </Grid>
                             </Grid>
 
                             <TextBlock Grid.Row="1" Grid.Column="1"
@@ -150,8 +290,7 @@
                             </TextBlock>
 
                             <!-- Top bar -->
-                            <Border Grid.Row="0" Grid.Column="1" Height="110"
-                                    Background="{DynamicResource MainBackgourndBrush}">
+                            <Border Grid.Row="0" Grid.Column="1" Height="110">
                                 <Grid Style="{StaticResource MrBarArea}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -254,9 +393,7 @@
                             </Border>
 
                             <!-- Bottom bar -->
-                            <Border Grid.Row="2" Grid.Column="1" Height="100"
-                                    Background="{DynamicResource MainBackgourndBrush}"
-                                    BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MrHairlineBrush}">
+                            <Border Grid.Row="2" Grid.Column="1" Height="100">
                                 <Grid Style="{StaticResource MrBarArea}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -264,6 +401,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
+                                    <Grid Grid.Column="0" Visibility="{DynamicResource MrShowHints}">
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                                                 Style="{StaticResource MrGameButtons}">
                                         <!--Install-->
@@ -304,6 +442,7 @@
                                         <TextBlock Text="{DynamicResource LOCBackLabel}" FontSize="22"
                                                    Style="{DynamicResource TextBlockBaseStyle}" />
                                     </StackPanel>
+                                    </Grid>
 
                                     <StackPanel Grid.Column="1" x:Name="PART_ElemSearchActive"
                                                 VerticalAlignment="Center" HorizontalAlignment="Stretch">
@@ -325,10 +464,7 @@
                                            Style="{DynamicResource TextBlockBaseStyle}"
                                            Text="{DynamicResource LOCGameListExtraFiltered}"/>
 
-                                    <!-- Selected game name, replaced by the progress text and ring while Playnite works -->
-                                    <TextBlock Grid.Column="2" Text="{Binding SelectedGame.DisplayName}"
-                                               Style="{StaticResource MrSelectedGameName}" />
-
+                                    <!-- What Playnite is working on -->
                                     <StackPanel x:Name="PART_ElemProgressIndicator" Orientation="Horizontal"
                                             Grid.Column="2" VerticalAlignment="Center">
                                         <TextBlock x:Name="PART_TextProgressTooltip"

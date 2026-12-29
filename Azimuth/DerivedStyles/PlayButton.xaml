@@ -18,6 +18,7 @@
                             <Border x:Name="DefaultBorder" BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}"
                                     CornerRadius="{DynamicResource MrRadius}"/>
+                            <Border CornerRadius="{DynamicResource MrRadius}" BorderBrush="#40FFFFFF" BorderThickness="0,1,0,0" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock x:Name="Icon" Text="&#xf5b0;" FontFamily="{DynamicResource MrIconFont}"
                                            FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"

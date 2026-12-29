@@ -19,7 +19,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="{x:Type Control}">
-                                <Border Margin="-3" CornerRadius="11" BorderThickness="2" BorderBrush="{DynamicResource HighlightGlyphBrush}" />
+                                <Border Margin="-3" CornerRadius="{DynamicResource MrRadiusFocus}" BorderThickness="2" BorderBrush="{DynamicResource HighlightGlyphBrush}" />
                             </ControlTemplate>
                         </Setter.Value>
                     </Setter>

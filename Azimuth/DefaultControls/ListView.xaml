@@ -6,7 +6,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     mc:Ignorable="d">
 
-    <!-- Column header: 36px, 13px, muted text, no box -->
+    <!-- Column header: 36px, 13px, muted text, no box. 1 + 5 at the left, so the text stands above the text in the cells. -->
     <Style TargetType="{x:Type GridViewColumnHeader}">
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -17,7 +17,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type GridViewColumnHeader}">
                     <Grid Margin="1">
-                        <Border Padding="10,0,10,0" MinHeight="36" BorderThickness="0" Background="Transparent">
+                        <Border Padding="5,0,10,0" MinHeight="36" BorderThickness="0" Background="Transparent">
                             <TextBlock Style="{DynamicResource BaseTextBlockStyle}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center">
                                 <ContentPresenter VerticalAlignment="Center" />
                             </TextBlock>
@@ -58,7 +58,8 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <DockPanel Margin="{TemplateBinding Padding}">
+                        <!-- the header and the rows start 8 from the frame -->
+                        <DockPanel Margin="8,2,8,0">
                             <ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Hidden"
                                           VerticalScrollBarVisibility="Hidden" Focusable="false">
                                 <GridViewHeaderRowPresenter Columns="{Binding Path=TemplatedParent.View.Columns, RelativeSource={RelativeSource TemplatedParent}}"
@@ -75,13 +76,13 @@
                                                     CanHorizontallyScroll="False"
                                                     CanVerticallyScroll="False" />
                         </DockPanel>
-                        <ScrollBar Name="PART_HorizontalScrollBar" Orientation="Horizontal"
+                        <ScrollBar Name="PART_HorizontalScrollBar" Orientation="Horizontal" Margin="8,2,8,0"
                                    Grid.Row="1" Maximum="{TemplateBinding ScrollableWidth}"
                                    ViewportSize="{TemplateBinding ViewportWidth}"
                                    Value="{TemplateBinding HorizontalOffset}"
                                    Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
 
-                        <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1"
+                        <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Margin="0,8,3,2"
                                    Maximum="{TemplateBinding ScrollableHeight}"
                                    ViewportSize="{TemplateBinding ViewportHeight}"
                                    Value="{TemplateBinding VerticalOffset}"
@@ -116,7 +117,7 @@
         </Setter>
     </Style>
 
-    <!-- Row: 41px, hairline between rows, selected = MrSoftBrush across the row -->
+    <!-- Row: 41px, hairline between rows, selected = rounded MrSoftBrush across the row -->
     <Style TargetType="{x:Type ListViewItem}" BasedOn="{StaticResource BaseStyle}">
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -129,8 +130,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ListViewItem}">
                     <Grid>
-                        <Border x:Name="HoverRectangle" Visibility="Collapsed" Background="{DynamicResource HoverBrush}" />
-                        <Border x:Name="SelectedRectangle" Visibility="Collapsed" Background="{DynamicResource MrSoftBrush}" />
+                        <Border x:Name="HoverRectangle" Visibility="Collapsed" Background="{DynamicResource HoverBrush}"
+                                CornerRadius="{DynamicResource MrRadius}" Margin="0,0,0,1" />
+                        <Border x:Name="SelectedRectangle" Visibility="Collapsed" Background="{DynamicResource MrSoftBrush}"
+                                CornerRadius="{DynamicResource MrRadius}" Margin="0,0,0,1" />
                         <Border Padding="{TemplateBinding Padding}" Background="Transparent" BorderThickness="0,0,0,1"
                                 BorderBrush="{DynamicResource PanelSeparatorBrush}">
                             <GridViewRowPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="Stretch" />

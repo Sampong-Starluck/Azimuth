@@ -2,32 +2,64 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:math="clr-namespace:HexInnovation;assembly=MathConverter"
                     mc:Ignorable="d">
 
     <Style TargetType="{x:Type LibraryGridView}">
+        <!-- The "Slide the game panel in and out" setting -->
+        <Setter Property="Tag" Value="{DynamicResource MrMotion}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type LibraryGridView}">
+                    <Grid ClipToBounds="True">
+                    <Grid.Resources>
+                        <!-- Ships with Playnite -->
+                        <math:MathConverter x:Key="MrSlideMath" />
+                    </Grid.Resources>
+                    <!-- Draws nothing. Opacity says how far the game card has slid away: 0 = in its place, 1 = outside the page.
+                         Tag is the direction: 1 = to the right, -1 = to the left. The triggers at the end animate it. -->
+                    <Border x:Name="MrSlide" Opacity="1" IsHitTestVisible="False">
+                        <Border.Tag><sys:Double>1</sys:Double></Border.Tag>
+                    </Border>
                     <DockPanel Background="{TemplateBinding Background}"
                                d:DesignWidth="1280" d:DesignHeight="960"
                                d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
                         <GridViewGameOverview x:Name="PART_ControlGameView"
-                                              Width="{Settings GrdiDetailsWitdh}"
-                                              DockPanel.Dock="{Settings GridViewDetailsPosition}" />
-                        <Grid DockPanel.Dock="Left" Margin="24,16,24,12">
+                                              Width="{Settings GrdiDetailsWitdh}" MinWidth="280" MaxWidth="600" Margin="0,12,12,12"
+                                              DockPanel.Dock="{Settings GridViewDetailsPosition}">
+                            <GridViewGameOverview.RenderTransform>
+                                <TranslateTransform>
+                                    <TranslateTransform.X>
+                                        <!-- 40 = the gap beside the card, and its shadow -->
+                                        <MultiBinding Converter="{StaticResource MrSlideMath}" ConverterParameter="[3] ? x * (y + 40) * z : 0" Mode="OneWay">
+                                            <Binding ElementName="MrSlide" Path="Opacity" />
+                                            <Binding ElementName="PART_ControlGameView" Path="ActualWidth" />
+                                            <Binding ElementName="MrSlide" Path="Tag" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Tag" />
+                                        </MultiBinding>
+                                    </TranslateTransform.X>
+                                </TranslateTransform>
+                            </GridViewGameOverview.RenderTransform>
+                        </GridViewGameOverview>
+                        <Grid DockPanel.Dock="Left" Margin="24,16,12,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <TextBlock Text="{DynamicResource LOCLibrary}" FontSize="24" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Bottom" />
-                                <TextBlock Text="{Binding GamesView.CollectionView.Count, Mode=OneWay}"
-                                           FontSize="14" Foreground="{DynamicResource TextBrushDarker}"
-                                           VerticalAlignment="Bottom" Margin="12,0,0,3" />
-                            </StackPanel>
+                            <DockPanel>
+                                <!-- Cover size, beside the title so that the covers reach the bottom of the page -->
+                                <SliderWithPopup x:Name="PART_SliderZoom" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,12,12"
+                                                 ToolTip="{DynamicResource LOCZoomLabel}" AutomationProperties.Name="{DynamicResource LOCZoomLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <TextBlock Text="{DynamicResource LOCLibrary}" FontSize="24" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}" VerticalAlignment="Bottom" />
+                                    <TextBlock Text="{Binding GamesView.CollectionView.Count, Mode=OneWay}"
+                                               FontSize="14" Foreground="{DynamicResource TextBrushDarker}"
+                                               VerticalAlignment="Bottom" Margin="12,0,0,3" />
+                                </StackPanel>
+                            </DockPanel>
 
                             <ExtendedListBox x:Name="PART_ListGames" Grid.Row="1" Padding="0"
                                              Background="Transparent"
@@ -59,13 +91,108 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <StackPanel Grid.Row="2" Margin="0,12,0,0" Orientation="Horizontal">
-                                <Label Content="{DynamicResource LOCZoomLabel}" Margin="0,0,10,0"
-                                       Foreground="{DynamicResource TextBrushDarker}" FontSize="13" />
-                                <SliderWithPopup x:Name="PART_SliderZoom" />
-                            </StackPanel>
                         </Grid>
                     </DockPanel>
+
+                    <!-- Drag the edge of the game panel to change its width. It is a slider without a visible track: its handle
+                         runs from 280 to 600 (the panel's limits) and lies on the panel's edge. Slider width = 600 - 280 + 10 (handle),
+                         distance from the side = 12 (gap) + 280 - 5 (half a handle). Playnite saves the value. -->
+                    <Slider x:Name="MrPanelEdge" Minimum="280" Maximum="600" Width="330"
+                            Value="{Settings GrdiDetailsWitdh, Mode=TwoWay}"
+                            Visibility="{Binding Visibility, ElementName=PART_ControlGameView}">
+                        <Slider.Style>
+                            <Style TargetType="Slider">
+                                <Setter Property="OverridesDefaultStyle" Value="True" />
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="Margin" Value="0,12,287,12" />
+                                <Setter Property="IsDirectionReversed" Value="True" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Slider">
+                                            <Track x:Name="PART_Track">
+                                                <Track.Thumb>
+                                                    <Thumb Width="10" Cursor="SizeWE" Focusable="False">
+                                                        <Thumb.Template>
+                                                            <ControlTemplate TargetType="Thumb">
+                                                                <Grid Background="Transparent">
+                                                                    <Border x:Name="Line" Width="3" CornerRadius="1.5" Margin="0,12" Opacity="0"
+                                                                            HorizontalAlignment="Center" Background="{DynamicResource GlyphBrush}" />
+                                                                </Grid>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Trigger.EnterActions>
+                                                                            <BeginStoryboard>
+                                                                                <Storyboard>
+                                                                                    <DoubleAnimation Storyboard.TargetName="Line" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                                                                </Storyboard>
+                                                                            </BeginStoryboard>
+                                                                        </Trigger.EnterActions>
+                                                                        <Trigger.ExitActions>
+                                                                            <BeginStoryboard>
+                                                                                <Storyboard>
+                                                                                    <DoubleAnimation Storyboard.TargetName="Line" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                                                                </Storyboard>
+                                                                            </BeginStoryboard>
+                                                                        </Trigger.ExitActions>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Thumb.Template>
+                                                    </Thumb>
+                                                </Track.Thumb>
+                                            </Track>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Settings GridViewDetailsPosition}" Value="Left">
+                                        <Setter Property="HorizontalAlignment" Value="Left" />
+                                        <Setter Property="Margin" Value="287,12,0,12" />
+                                        <Setter Property="IsDirectionReversed" Value="False" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Slider.Style>
+                    </Slider>
+                    </Grid>
+
+                    <!-- The game card slides in when it opens and out when it closes. Playnite hides the card at once, so the
+                         closing animation keeps it visible until it has left the page; then the covers take its space. -->
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Settings GridViewDetailsPosition}" Value="Left">
+                            <Setter TargetName="PART_ControlGameView" Property="Margin" Value="12,12,0,12" />
+                            <Setter TargetName="MrSlide" Property="Tag"><Setter.Value><sys:Double>-1</sys:Double></Setter.Value></Setter>
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Settings GridViewSideBarVisible}" Value="True" />
+                                <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="MrSlide" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.28">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="MrSlide" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ControlGameView" Storyboard.TargetProperty="Visibility"
+                                                                       Duration="0:0:0.2" FillBehavior="Stop">
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

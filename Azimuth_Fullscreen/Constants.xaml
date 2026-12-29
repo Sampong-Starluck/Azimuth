@@ -40,6 +40,11 @@
     <SolidColorBrush x:Key="SelectionBrush" Color="#FF51A2FF" />
     <SolidColorBrush x:Key="SelectionLightBrush" Color="#24FFFFFF" />
     <SolidColorBrush x:Key="MrBorderBrush" Color="#24FFFFFF" />
+    <!-- Outline of a card: a little lighter along the top edge, as if light falls on it -->
+    <LinearGradientBrush x:Key="MrCardEdgeBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,28">
+        <GradientStop Color="#52FFFFFF" Offset="0" />
+        <GradientStop Color="#24FFFFFF" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="MrHairlineBrush" Color="#14FFFFFF" />
     <SolidColorBrush x:Key="MrCheckBorderBrush" Color="#66FFFFFF" />
     <SolidColorBrush x:Key="MrPromptBorderBrush" Color="#4DFFFFFF" />
@@ -61,6 +66,19 @@
     <CornerRadius x:Key="MrRadiusField">10</CornerRadius>
     <CornerRadius x:Key="MrRadius">12</CornerRadius>
     <CornerRadius x:Key="MrRadiusLarge">16</CornerRadius>
+    <!-- Derived from the ones above: badges, one-sided shapes, and the rings around focused controls. The Corners option sets them all. -->
+    <CornerRadius x:Key="MrRadiusSmall">6</CornerRadius>
+    <CornerRadius x:Key="MrRadiusBottom">0,0,12,12</CornerRadius>
+    <CornerRadius x:Key="MrRadiusInnerTop">15,15,0,0</CornerRadius>
+    <CornerRadius x:Key="MrRadiusLargeTop">16,16,0,0</CornerRadius>
+    <CornerRadius x:Key="MrRadiusRing">20</CornerRadius>
+    <CornerRadius x:Key="MrRadiusRowRing">14</CornerRadius>
+    <CornerRadius x:Key="MrRadiusCoverRing">21</CornerRadius>
+
+    <!-- Defaults of the settings in options.yaml. Keep the two files the same. -->
+    <sys:Boolean x:Key="MrShowGameCard">True</sys:Boolean>
+    <Visibility x:Key="MrShowHints">Visible</Visibility>
+    <sys:Boolean x:Key="MrMotion">True</sys:Boolean>
 
     <!-- Hint texts Playnite has no translation for -->
     <sys:String x:Key="MrTextSelect">Select</sys:String>

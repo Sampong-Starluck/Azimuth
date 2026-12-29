@@ -21,12 +21,10 @@
                                        FontSize="14" Foreground="{DynamicResource TextBrushDarker}"
                                        VerticalAlignment="Bottom" Margin="12,0,0,3" />
                         </StackPanel>
-                        <!-- table keeps its own scrolling; the border is the 1px hairline frame -->
-                        <Border Grid.Row="1" BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1"
-                                CornerRadius="{DynamicResource MrRadius}" ClipToBounds="True">
-                            <GamesGridView x:Name="PART_ListGames"
-                                           d:DesignWidth="1280" d:DesignHeight="960" />
-                        </Border>
+                        <!-- the table is a card; it keeps its own scrolling and ends above the card's round corners -->
+                        <Control Grid.Row="1" Style="{DynamicResource MrCardBack}" />
+                        <GamesGridView x:Name="PART_ListGames" Grid.Row="1" Margin="1,1,1,8"
+                                       d:DesignWidth="1280" d:DesignHeight="960" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

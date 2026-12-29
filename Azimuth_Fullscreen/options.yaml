@@ -1,4 +1,4 @@
-# Options for the Theme Options extension. Without it the theme uses the blue accent.
+# Options for the Theme Options extension. Without it the theme uses the defaults in Constants.xaml.
 Presets:
   Accent:
     Name: Accent colour
@@ -25,3 +25,126 @@ Presets:
         Name: Red
         Files:
           - Options/AccentRed.xaml
+  Background:
+    Name: Background
+    Presets:
+      Default:
+        Name: Near black
+      Black:
+        Name: Black
+        Constants:
+          MainBackgourndBrush:
+            Type: SolidColorBrush
+            Value: "#FF000000"
+          TopBarBackgroundBrush:
+            Type: SolidColorBrush
+            Value: "#FF000000"
+          BottomBarBackgroundBrush:
+            Type: SolidColorBrush
+            Value: "#FF000000"
+          MrPageBrush:
+            Type: SolidColorBrush
+            Value: "#FF0A0A0B"
+          GameDetailsBackgroundBrush:
+            Type: SolidColorBrush
+            Value: "#FF0A0A0B"
+  Font:
+    Name: Font
+    Presets:
+      Default:
+        Name: Geist
+      Segoe:
+        Name: Segoe UI
+        Files:
+          - Options/FontSegoe.xaml
+  Corners:
+    Name: Corners
+    Presets:
+      Default:
+        Name: Round
+      Small:
+        Name: Slightly round
+        Constants:
+          MrRadiusCheck:
+            Type: CornerRadius
+            Value: "4"
+          MrRadiusField:
+            Type: CornerRadius
+            Value: "5"
+          MrRadius:
+            Type: CornerRadius
+            Value: "6"
+          MrRadiusLarge:
+            Type: CornerRadius
+            Value: "8"
+          MrRadiusSmall:
+            Type: CornerRadius
+            Value: "3"
+          MrRadiusBottom:
+            Type: CornerRadius
+            Value: "0,0,6,6"
+          MrRadiusInnerTop:
+            Type: CornerRadius
+            Value: "7,7,0,0"
+          MrRadiusLargeTop:
+            Type: CornerRadius
+            Value: "8,8,0,0"
+          MrRadiusRing:
+            Type: CornerRadius
+            Value: "14"
+          MrRadiusRowRing:
+            Type: CornerRadius
+            Value: "8"
+          MrRadiusCoverRing:
+            Type: CornerRadius
+            Value: "15"
+      Square:
+        Name: Square
+        Constants:
+          MrRadiusCheck:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusField:
+            Type: CornerRadius
+            Value: "0"
+          MrRadius:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusLarge:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusSmall:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusBottom:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusInnerTop:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusLargeTop:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusRing:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusRowRing:
+            Type: CornerRadius
+            Value: "0"
+          MrRadiusCoverRing:
+            Type: CornerRadius
+            Value: "0"
+# The defaults below are also in Constants.xaml. Keep the two files the same.
+Variables:
+  MrShowGameCard:
+    Title: Show the selected game beside the covers
+    Type: Boolean
+    Default: True
+  MrShowHints:
+    Title: Show the button hints at the bottom
+    Type: Visibility
+    Default: Visible
+  MrMotion:
+    Title: Slide panels in
+    Type: Boolean
+    Default: True

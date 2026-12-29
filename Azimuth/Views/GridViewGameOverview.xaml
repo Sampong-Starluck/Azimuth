@@ -10,10 +10,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type GridViewGameOverview}">
-                    <Border Background="{DynamicResource MrPageBrush}"
-                            BorderBrush="{DynamicResource PanelSeparatorBrush}"
-                            d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameDetailsIntance}">
-                        <Border.Resources>
+                    <!-- A card that floats beside the covers. LibraryGridView.xaml slides it in and out. -->
+                    <Grid d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameDetailsIntance}">
+                        <Grid.Resources>
                             <!-- values: TextBrush, right; accent on hover only. Shadows the app-wide style for the
                                  buttons that the code fills, so they follow this panel. -->
                             <Style x:Key="PropertyItemButton" TargetType="Button">
@@ -41,86 +40,141 @@
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
-                        </Border.Resources>
-                        
+                        </Grid.Resources>
 
-                        <Grid>
+                        <!-- Shadow and surface. The shadow is on its own layer, because an effect on the card itself would blur the text in it. -->
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                Style="{DynamicResource MrOnlyDark}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Opacity="0.5" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                Style="{DynamicResource MrOnlyLight}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.12" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}" />
+
+                        <Grid Margin="1">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="208" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <!-- top art: background image, or the cover when there is none -->
-                            <Grid Height="208" VerticalAlignment="Top" ClipToBounds="True">
-                                <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
-                                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                                <Grid x:Name="ArtCoverHost" Margin="40,16,40,16">
+                            <!-- Header: the art with nothing on it, then the cover standing half in the art, and the name beside it -->
+                            <Grid>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <Trigger Property="DataContext" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Hidden" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.RowDefinitions>
+                                    <!-- MinHeight sets the height: it takes a plain number, so the option can change it -->
+                                    <RowDefinition Height="0" MinHeight="{DynamicResource MrPanelArtHeight}" />
+                                    <RowDefinition Height="Auto" MinHeight="76" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- The shape that cuts the art to the card's round upper corners; also its colour while the picture loads -->
+                                <Border x:Name="MrArtShape" Grid.ColumnSpan="2" CornerRadius="{DynamicResource MrRadiusInnerTop}"
+                                        Background="{DynamicResource GridItemBackgroundBrush}" />
+                                <Grid Grid.ColumnSpan="2" ClipToBounds="True">
+                                    <Grid.OpacityMask>
+                                        <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
+                                    </Grid.OpacityMask>
+                                    <!-- No background picture: a faint cover fills the space -->
+                                    <Image Source="{Binding Source, ElementName=PART_ImageCover}" Stretch="UniformToFill" Opacity="0.35"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+                                    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <!-- dark theme: the lowest part fades into the card; light theme keeps a crisp edge -->
+                                    <Border VerticalAlignment="Bottom" Height="72"
+                                            Background="{DynamicResource MrCardBrush}"
+                                            Style="{DynamicResource MrOnlyDark}">
+                                        <Border.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                                <GradientStop Color="#FFFFFFFF" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.OpacityMask>
+                                    </Border>
+                                </Grid>
+
+                                <!-- cover: the whole picture in its own shape -->
+                                <Grid Grid.RowSpan="2" Margin="20,0,-4,0" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                                     <Grid.Style>
-                                        <Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" />
+                                        <Style TargetType="Grid">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible" />
+                                                <DataTrigger Binding="{Binding CoverVisibility}" Value="Collapsed">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Source, ElementName=PART_ImageCover}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Grid.Style>
-                                    <Image Name="PART_ImageCover" Stretch="Uniform"
-                                           RenderOptions.BitmapScalingMode="Fant"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <!-- sets the size only; the border below draws the same picture with round corners -->
+                                    <Image Name="PART_ImageCover" MaxWidth="126" MaxHeight="168" Stretch="Uniform" Opacity="0" />
+                                    <Border CornerRadius="{DynamicResource MrRadius}" RenderOptions.BitmapScalingMode="Fant">
+                                        <Border.Background>
+                                            <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}" Stretch="Fill" />
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="{DynamicResource MrRadius}" BorderThickness="1"
+                                            BorderBrush="{DynamicResource NormalBorderBrush}" />
                                 </Grid>
-                                <!-- scrim for the name: dark at the bottom -->
-                                <Border Style="{DynamicResource MrOnlyDark}">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#00090B0B" Offset="0.35" />
-                                            <GradientStop Color="#E6090B0B" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
-                                <!-- light theme: softer scrim below 45% of the art -->
-                                <Border Style="{DynamicResource MrOnlyLight}">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#00090B0B" Offset="0.45" />
-                                            <GradientStop Color="#99090B0B" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
-                                <!-- dark theme: the art fades into the page; light theme keeps a crisp edge -->
-                                <Border VerticalAlignment="Bottom" Height="96"
-                                        Background="{DynamicResource MrPageBrush}"
-                                        Style="{DynamicResource MrOnlyDark}">
-                                    <Border.OpacityMask>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#00FFFFFF" Offset="0" />
-                                            <GradientStop Color="#FFFFFFFF" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </Border.OpacityMask>
-                                </Border>
 
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="20,0,20,14">
+                                <Grid Grid.Row="1" Grid.Column="1" Margin="20,8,20,0" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
                                     <Image Name="PART_ImageIcon" MaxHeight="28" MaxWidth="28"
                                            RenderOptions.BitmapScalingMode="Fant" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Name="PART_TextDisplayName" FontSize="28" FontWeight="Bold"
-                                               TextWrapping="Wrap" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource MrOnArtBrush}" />
-                                </StackPanel>
-
-                                <Button x:Name="PART_CloseButton" Command="{MainViewModel CloseGameSideBarCommand}"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                                        Width="30" Height="30" Margin="0,10,10,0"
-                                        Content="&#xe8bb;" FontFamily="{DynamicResource MrIconFont}" FontSize="12"
-                                        Foreground="{DynamicResource MrOnArtBrush}" Focusable="False">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{DynamicResource MrArtScrimBrush}" CornerRadius="8">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                </Button>
+                                    <TextBlock Name="PART_TextDisplayName" Grid.Column="1" FontSize="22" FontWeight="Bold" LineHeight="27" LineStackingStrategy="BlockLineHeight"
+                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="81" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextBrush}" />
+                                </Grid>
                             </Grid>
+
+                            <Button x:Name="PART_CloseButton" Command="{MainViewModel CloseGameSideBarCommand}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Width="30" Height="30" Margin="0,10,10,0"
+                                    Content="&#xe8bb;" FontFamily="{DynamicResource MrIconFont}" FontSize="12"
+                                    Foreground="{DynamicResource MrOnArtBrush}" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{DynamicResource MrArtScrimBrush}" CornerRadius="{DynamicResource MrRadius}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
 
                             <Grid Grid.Row="1">
                                 <TextBlock Text="{DynamicResource LOCErrorNoGameSelected}"
@@ -141,7 +195,7 @@
                                 <ScrollViewer x:Name="PART_ScrollViewHost" HorizontalAlignment="Stretch"
                                               HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                                               pbeh:FocusBahaviors.BlockBringIntoViewRequest="False">
-                                    <StackPanel Margin="20,16,20,20">
+                                    <StackPanel Margin="20,20,20,24">
                                         <StackPanel.Style>
                                             <Style TargetType="StackPanel">
                                                 <Style.Triggers>
@@ -179,141 +233,148 @@
                                         </Grid>
 
                                         <!-- property rows: label left, value right, hairline above each row.
-                                             The PART_Elem* row hides its label, value and hairline together. -->
+                                             The PART_Elem* row hides its label, value and hairline together.
+                                             The label keeps its own space; a long value wraps beside it. -->
                                         <StackPanel>
-                                            <Border Name="PART_ElemAdded" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCDateAddedLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <StackPanel.Resources>
+                                                <!-- numbers the values, so that the last one gets no comma (PropertyItemButton.xaml) -->
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="AlternationCount" Value="{Binding Items.Count, RelativeSource={RelativeSource Self}, Mode=OneWay}" />
+                                                </Style>
+                                            </StackPanel.Resources>
+                                            <Border Name="PART_ElemAdded" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCDateAddedLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextAdded" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" FontWeight="Medium" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemPlayTime" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCTimePlayed}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemPlayTime" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCTimePlayed}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextPlayTime" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" FontWeight="Medium" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemLastPlayed" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCLastPlayed}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemLastPlayed" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCLastPlayed}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextLastActivity" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" FontWeight="Medium" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemCompletionStatus" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCCompletionStatus}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemCompletionStatus" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCCompletionStatus}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <Button Name="PART_ButtonCompletionStatus" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PropertyItemButton}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemInstallDirectory" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCGameInstallDirTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemInstallDirectory" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCGameInstallDirTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <Button Name="PART_ButtonInstallDirectory" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PropertyItemButton}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemInstallSize" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCInstallSizeLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemInstallSize" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCInstallSizeLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextInstallSize" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right" FontWeight="Medium" TextWrapping="Wrap" Style="{DynamicResource BaseTextBlockStyle}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemLibrary" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCGameProviderTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemLibrary" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCGameProviderTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <Button Name="PART_ButtonLibrary" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PropertyItemButton}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemPlatform" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCPlatformTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemPlatform" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCPlatformTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsPlatforms" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemGenres" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCGenreLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemGenres" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCGenreLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsGenres" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemDevelopers" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCDeveloperLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemDevelopers" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCDeveloperLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsDevelopers" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemPublishers" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCPublisherLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemPublishers" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCPublisherLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsPublishers" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemReleaseDate" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCGameReleaseDateTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemReleaseDate" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCGameReleaseDateTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <Button Name="PART_ButtonReleaseDate" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PropertyItemButton}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemCategories" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCGameCategoriesTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemCategories" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCGameCategoriesTitle}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsCategories" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemFeatures" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCFeaturesLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemFeatures" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCFeaturesLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsFeatures" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemTags" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCTagsLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemTags" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCTagsLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsTags" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemAgeRating" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCAgeRatingLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemAgeRating" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCAgeRatingLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsAgeRatings" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemSeries" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCSeriesLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemSeries" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCSeriesLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsSeries" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemSource" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCSourceLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemSource" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCSourceLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <Button Name="PART_ButtonSource" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PropertyItemButton}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemRegion" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCRegionLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemRegion" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCRegionLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <ItemsControl Name="PART_ItemsRegions" HorizontalAlignment="Right" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                     </ItemsControl>
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemVersion" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCVersionLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemVersion" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCVersionLabel}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <Button Name="PART_ButtonVersion" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PropertyItemButton}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemCommunityScore" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCCommunityScore}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemCommunityScore" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCCommunityScore}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextCommunityScore" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Medium" Style="{DynamicResource TextBlockGameScore}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemCriticScore" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCCriticScore}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemCriticScore" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCCriticScore}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextCriticScore" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Medium" Style="{DynamicResource TextBlockGameScore}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
-                                            <Border Name="PART_ElemUserScore" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><Grid MinHeight="22">
-                                                    <TextBlock Text="{DynamicResource LOCUserScore}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" />
+                                            <Border Name="PART_ElemUserScore" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelSeparatorBrush}" Padding="0,9"><DockPanel MinHeight="22">
+                                                    <TextBlock Text="{DynamicResource LOCUserScore}" Foreground="{DynamicResource TextBrushDarker}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center" Margin="0,0,16,0" />
                                                     <TextBlock Name="PART_TextUserScore" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Medium" Style="{DynamicResource TextBlockGameScore}" />
-                                                </Grid>
+                                                </DockPanel>
                                             </Border>
                                         </StackPanel>
 
-                                        <StackPanel Name="PART_ElemDescription" Margin="0,0,0,16">
+                                        <StackPanel Name="PART_ElemDescription" Margin="0,20,0,16">
                                             <TextBlock Text="{DynamicResource LOCGameDescriptionTitle}" FontSize="15" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8" />
                                             <HtmlTextView Name="PART_HtmlDescription"
                                                           HtmlFontSize="{DynamicResource FontSize}"
-                                                          HtmlFontFamily="{DynamicResource FontFamily}"
+                                                          HtmlFontFamily="{DynamicResource MrFont}"
                                                           Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource GlyphBrush}" BorderThickness="0"
                                                           HtmlForeground="{Binding Foreground.Color, RelativeSource={RelativeSource Self}}"
                                                           LinkForeground="{Binding BorderBrush.Color, RelativeSource={RelativeSource Self}}"
@@ -343,40 +404,14 @@
                                     </StackPanel>
                                 </ScrollViewer>
                             </Grid>
-                            <!-- 1px hairline on the side that faces the grid -->
-                            <Border Grid.RowSpan="2" Width="1" HorizontalAlignment="Left" Background="{DynamicResource PanelSeparatorBrush}">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Settings GridViewDetailsPosition}" Value="Left">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Settings ShowPanelSeparators}" Value="False">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                            </Border>
-                            <Border Grid.RowSpan="2" Width="1" HorizontalAlignment="Right" Background="{DynamicResource PanelSeparatorBrush}">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <MultiDataTrigger>
-                                                <MultiDataTrigger.Conditions>
-                                                    <Condition Binding="{Settings GridViewDetailsPosition}" Value="Left" />
-                                                    <Condition Binding="{Settings ShowPanelSeparators}" Value="True" />
-                                                </MultiDataTrigger.Conditions>
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </MultiDataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                            </Border>
                         </Grid>
-                    </Border>
+
+                        <!-- Outline and a light line along the top edge, above the art -->
+                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1" IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource NormalBorderBrush}" />
+                        <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" IsHitTestVisible="False"
+                                Style="{DynamicResource MrOnlyDark}" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

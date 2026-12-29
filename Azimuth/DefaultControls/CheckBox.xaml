@@ -19,8 +19,8 @@
                     <Border Background="Transparent" Padding="{TemplateBinding Padding}">
                         <DockPanel>
                             <Grid DockPanel.Dock="Left" Width="18" Height="18" VerticalAlignment="Center">
-                                <Border x:Name="Fill" CornerRadius="5" Background="{DynamicResource CheckBoxCheckMarkBkBrush}" />
-                                <Border x:Name="Outline" CornerRadius="5" BorderThickness="1" Opacity="0.7"
+                                <Border x:Name="Fill" CornerRadius="{DynamicResource MrRadiusCheck}" Background="{DynamicResource CheckBoxCheckMarkBkBrush}" />
+                                <Border x:Name="Outline" CornerRadius="{DynamicResource MrRadiusCheck}" BorderThickness="1" Opacity="0.7"
                                         BorderBrush="{DynamicResource TextBrushDarker}" />
                                 <TextBlock x:Name="CheckIcon" Visibility="Collapsed" Text="&#xE73E;"
                                            FontFamily="{DynamicResource MrIconFont}" FontSize="12"

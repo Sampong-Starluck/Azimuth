@@ -1,11 +1,35 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
-    <!-- Full-height panel, 440 wide (the window column), only the side lines, no radius. -->
+    <!-- Card: 440 wide (the window column), 24 from the top and bottom of the screen. -->
     <Style x:Key="NotificationsMenuBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MrBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1,0,1,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MrCardEdgeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource MrRadiusLarge}" />
+        <Setter Property="Margin" Value="0,24" />
+        <!-- Slides in from the right when the window opens. Tag = the "Slide panels in" setting. -->
+        <Setter Property="Tag" Value="{DynamicResource MrMotion}" />
+        <Setter Property="RenderTransform"><Setter.Value><TranslateTransform /></Setter.Value></Setter>
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsVisible" Value="True" />
+                    <Condition Property="Tag"><Condition.Value><sys:Boolean>True</sys:Boolean></Condition.Value></Condition>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions>
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="120" To="0" Duration="0:0:0.25">
+                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" />
+                    </Storyboard>
+                </BeginStoryboard>
+                </MultiTrigger.EnterActions>
+            </MultiTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Messages: quiet, padding 20,18, radius 12, 22px regular, 14 apart, 24 from the sides. -->
@@ -24,7 +48,7 @@
                             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                         </Border>
-                        <Border x:Name="Ring" Margin="-2" CornerRadius="14" BorderThickness="3"
+                        <Border x:Name="Ring" Margin="-2" CornerRadius="{DynamicResource MrRadiusRowRing}" BorderThickness="3"
                                 BorderBrush="{DynamicResource GlyphBrush}" Visibility="Hidden" />
                     </Grid>
                     <ControlTemplate.Triggers>

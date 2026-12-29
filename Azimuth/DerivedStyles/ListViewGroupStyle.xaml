@@ -11,7 +11,7 @@
                     <ExpanderEx BorderThickness="0" SaveGameGroupId="{Binding Name, Mode=OneWay}"
                                 IsExpanded="True">
                         <ExpanderEx.Header>
-                            <DockPanel Background="Transparent" Margin="0,12,0,12">
+                            <DockPanel Background="Transparent" Margin="0,12,0,4">
                                 <DockPanel.ContextMenu>
                                     <GameGroupMenu />
                                 </DockPanel.ContextMenu>

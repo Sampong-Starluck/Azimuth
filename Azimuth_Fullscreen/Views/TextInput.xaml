@@ -71,9 +71,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border CornerRadius="16,16,0,0" Padding="32,32,32,0"
+                    <Border CornerRadius="{DynamicResource MrRadiusLargeTop}" Padding="32,32,32,0"
                             Background="{DynamicResource OverlayMenuBackgroundBrush}"
-                            BorderBrush="{DynamicResource MrBorderBrush}" BorderThickness="1,1,1,0">
+                            BorderBrush="{DynamicResource MrCardEdgeBrush}" BorderThickness="1,1,1,0">
                         <Border Height="76" CornerRadius="{DynamicResource MrRadius}"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{DynamicResource GlyphBrush}" BorderThickness="2">

@@ -41,7 +41,7 @@
                         <!-- Focus ring: 4px gap in the page colour (the empty space), then a 5px accent line;
                              the cover is 12 radius, so the ring's outer radius is 12 + 4 + 5 = 21 -->
                         <Border x:Name="MainBorder" BorderThickness="5" BorderBrush="{DynamicResource SelectionBrush}"
-                                Margin="-2,1,-2,1" CornerRadius="21" Visibility="Collapsed" />
+                                Margin="-2,1,-2,1" CornerRadius="{DynamicResource MrRadiusCoverRing}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">

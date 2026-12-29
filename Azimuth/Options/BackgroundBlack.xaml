@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Option of the Theme Options extension: black behind the cards in dark mode. First value dark mode, second light mode (unchanged). -->
+    <AlternationConverter x:Key="WindowBackgourndValues"><Color>#FF000000</Color><Color>#FFF4F4F5</Color></AlternationConverter>
+    <AlternationConverter x:Key="MrPageValues"><Color>#FF0A0A0B</Color><Color>#FFFFFFFF</Color></AlternationConverter>
+    <AlternationConverter x:Key="NormalDarkValues"><Color>#FF0A0A0B</Color><Color>#FFFFFFFF</Color></AlternationConverter>
+    <SolidColorBrush x:Key="WindowBackgourndBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource WindowBackgourndValues}}" />
+    <SolidColorBrush x:Key="MrPageBrush" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource MrPageValues}}" />
+    <SolidColorBrush x:Key="NormalBrushDark" Color="{Binding Source={StaticResource MrLightMode}, Converter={StaticResource NormalDarkValues}}" />
+</ResourceDictionary>

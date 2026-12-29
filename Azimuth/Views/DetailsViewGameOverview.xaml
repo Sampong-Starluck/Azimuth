@@ -6,9 +6,8 @@
                     xmlns:pbeh="clr-namespace:Playnite.Behaviors;assembly=Playnite"
                     xmlns:conv="clr-namespace:Playnite.Converters;assembly=Playnite"
                     xmlns:win32="clr-namespace:Microsoft.Win32;assembly=mscorlib"
+                    xmlns:math="clr-namespace:HexInnovation;assembly=MathConverter"
                     mc:Ignorable="d">
-
-    <!-- Gap under the hero: 6 in dark mode, 22 in light mode. -->
 
     <Style TargetType="{x:Type DetailsViewGameOverview}">
         <Setter Property="Template">
@@ -23,29 +22,80 @@
                                   Name="PART_ScrollViewHost">
                         <Grid>
                             <Grid.Resources>
-                                <!-- Quiet 40px button: MrSoftBrush, radius 8. -->
+                                <!-- Ships with Playnite -->
+                                <math:MathConverter x:Key="MrMath" />
+                                <!-- Card: surface, hairline, a light line along the top edge, small shadow. The shadow is on its own
+                                     layer, because an effect on the card itself would blur the text in it. -->
+                                <Style x:Key="MrCard" TargetType="ContentControl">
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="Padding" Value="20,18,20,20" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ContentControl">
+                                                <Grid>
+                                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                                            Style="{DynamicResource MrOnlyDark}">
+                                                        <Border.Effect>
+                                                            <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Opacity="0.35" />
+                                                        </Border.Effect>
+                                                    </Border>
+                                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                                            Style="{DynamicResource MrOnlyLight}">
+                                                        <Border.Effect>
+                                                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.08" />
+                                                        </Border.Effect>
+                                                    </Border>
+                                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                                            BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1" />
+                                                    <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0"
+                                                            Style="{DynamicResource MrOnlyDark}" />
+                                                    <ContentPresenter Margin="{TemplateBinding Padding}" />
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+
+                                <!-- Quiet 40px button: outlined, radius 8. -->
                                 <Style x:Key="MrQuietButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                    <Setter Property="Background" Value="{DynamicResource MrSoftBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource MrChipBrush}" />
                                     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                                     <Setter Property="FontSize" Value="{DynamicResource FontSize}" />
                                     <Setter Property="Height" Value="40" />
                                     <Setter Property="Padding" Value="0" />
                                     <Setter Property="BorderThickness" Value="1" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource MrSoftBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" />
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="Button">
-                                                <Border Name="Bd" Background="{TemplateBinding Background}"
-                                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                                        CornerRadius="{DynamicResource MrRadius}"
-                                                        Padding="{TemplateBinding Padding}">
+                                                <Grid>
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            CornerRadius="{DynamicResource MrRadius}" />
+                                                    <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource MrSoftBrush}"
+                                                            CornerRadius="{DynamicResource MrRadius}" />
                                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                      RecognizesAccessKey="True" />
-                                                </Border>
+                                                                      Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" />
+                                                </Grid>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource NormalBorderBrush}" />
+                                                        <Trigger.EnterActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity"
+                                                                                     To="1" Duration="0:0:0.15" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </Trigger.EnterActions>
+                                                        <Trigger.ExitActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity"
+                                                                                     To="0" Duration="0:0:0.15" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </Trigger.ExitActions>
                                                     </Trigger>
                                                     <Trigger Property="IsEnabled" Value="False">
                                                         <Setter Property="Opacity" Value="0.5" />
@@ -127,21 +177,32 @@
                                 </Style>
                             </Grid.Resources>
 
+                            <!-- Draws nothing. Its width is the artwork height as a percentage of the visible page, so the art grows with the window. -->
+                            <Border x:Name="MrArtShare" Width="{DynamicResource MrArtHeight}" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+
                             <StackPanel>
-                                <!-- Header: hero when there is artwork, otherwise cover + title. Without artwork the header is the cover height, so the title sits above the action row. -->
-                                <Grid MinHeight="200">
+                                <!-- Header. Row 0: the artwork as a framed picture, with the name at its lower edge. Row 1: the Play bar card.
+                                     The cover stands in the card and reaches up into the artwork. -->
+                                <Grid>
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="36" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <!-- Hero: 330px, full width, dark scrim, fades into the page in dark mode. -->
-                                    <Grid Grid.ColumnSpan="2" Grid.Row="0" Height="330" VerticalAlignment="Top" ClipToBounds="True"
-                                          Background="{DynamicResource GridItemBackgroundBrush}">
+                                    <Grid Grid.ColumnSpan="4" MinHeight="340" Margin="16,16,20,0"
+                                          MaxHeight="{Binding Width, ElementName=MrArtShare, Converter={StaticResource MrMath}, ConverterParameter=x*680/54}">
+                                        <Grid.Height>
+                                            <MultiBinding Converter="{StaticResource MrMath}" ConverterParameter="Round(x * y / 100)" Mode="OneWay">
+                                                <Binding ElementName="PART_ScrollViewHost" Path="ViewportHeight" />
+                                                <Binding ElementName="MrArtShare" Path="Width" />
+                                            </MultiBinding>
+                                        </Grid.Height>
                                         <Grid.Style>
                                             <Style TargetType="Grid">
                                                 <Setter Property="Visibility" Value="Visible" />
@@ -156,77 +217,108 @@
                                             </Style>
                                         </Grid.Style>
 
-                                        <FadeImage Name="PART_ImageBackground" Stretch="UniformToFill"
-                                                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                                        <!-- The rounded shape that cuts the picture; also its colour while the picture loads -->
+                                        <Border x:Name="MrArtShape" CornerRadius="{DynamicResource MrRadiusLarge}"
+                                                Background="{DynamicResource GridItemBackgroundBrush}" />
+                                        <Grid>
+                                            <Grid.OpacityMask>
+                                                <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
+                                            </Grid.OpacityMask>
+                                            <Grid ClipToBounds="True">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="45*" />
+                                                    <RowDefinition Height="55*" />
+                                                </Grid.RowDefinitions>
+                                                <!-- Centred, so the middle of the picture always shows -->
+                                                <FadeImage Name="PART_ImageBackground" Grid.RowSpan="2" Stretch="UniformToFill"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
 
-                                        <!-- Scrim: 75 degrees, from the lower left to transparent at 58%. Artwork colours. -->
-                                        <Rectangle>
-                                            <Rectangle.Fill>
-                                                <LinearGradientBrush StartPoint="0,1" EndPoint="0.09,-0.18">
-                                                    <GradientStop Color="#9909090B" Offset="0" />
-                                                    <GradientStop Color="#0009090B" Offset="0.58" />
-                                                </LinearGradientBrush>
-                                            </Rectangle.Fill>
-                                        </Rectangle>
+                                                <!-- Behind the name only: dark at the lower left, clear above and to the right. Artwork colours. -->
+                                                <Rectangle Grid.Row="1">
+                                                    <Rectangle.Fill>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                            <GradientStop Color="#0009090B" Offset="0" />
+                                                            <GradientStop Color="#8C09090B" Offset="0.5" />
+                                                            <GradientStop Color="#D909090B" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Rectangle.Fill>
+                                                    <Rectangle.OpacityMask>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#FF000000" Offset="0.5" />
+                                                            <GradientStop Color="#33000000" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Rectangle.OpacityMask>
+                                                </Rectangle>
+                                            </Grid>
+                                        </Grid>
+                                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1" IsHitTestVisible="False"
+                                                BorderBrush="{DynamicResource PanelSeparatorBrush}" />
 
-                                        <!-- Dark mode: the bottom 34% fades into the page. Light mode: crisp edge. -->
-                                        <Rectangle Height="112" VerticalAlignment="Bottom"
-                                                   Fill="{DynamicResource MrPageBrush}"
-                                                   Style="{DynamicResource MrOnlyDark}">
-                                            <Rectangle.OpacityMask>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#00000000" Offset="0" />
-                                                    <GradientStop Color="#FF000000" Offset="1" />
-                                                </LinearGradientBrush>
-                                            </Rectangle.OpacityMask>
-                                        </Rectangle>
+                                        <!-- Where the game comes from (Steam, GOG...) -->
+                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14" Padding="9,3,9,4"
+                                                CornerRadius="{DynamicResource MrRadiusSmall}" BorderThickness="1" BorderBrush="#24FFFFFF"
+                                                Background="{DynamicResource MrArtScrimBrush}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Game.Source}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=MrSourceText}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock x:Name="MrSourceText" Text="{Binding Game.Source.Name}" FontSize="12" FontWeight="Medium"
+                                                       FontFamily="{DynamicResource MrFont}" Foreground="{DynamicResource MrOnArtBrush}" />
+                                        </Border>
                                     </Grid>
 
-                                    <!-- Cover, only without artwork. -->
-                                    <Border Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Width="150" Height="200" Margin="32,28,0,0" VerticalAlignment="Bottom">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Visibility" Value="Collapsed" />
+                                    <!-- Play bar card; its content is the WrapPanel below, which starts beside the cover -->
+                                    <ContentControl Grid.Row="1" Grid.ColumnSpan="4" Margin="16,8,20,0" Style="{StaticResource MrCard}" />
+                                    <!-- Cover: the whole picture in its own shape, never cropped. Hidden when there is none or when it's turned off in Playnite. -->
+                                    <Grid Grid.Column="1" Grid.RowSpan="2"
+                                          HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Margin" Value="0,40,28,20" />
                                                 <Style.Triggers>
+                                                    <!-- Without art the cover spans both rows and the grid counts the lower row twice; -36 leaves about 24 above it -->
                                                     <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
-                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Setter Property="Margin" Value="0,-36,28,20" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Setter Property="Margin" Value="0,-36,28,20" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding CoverVisibility}" Value="Collapsed">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Source, ElementName=PART_ImageCover}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </Border.Style>
-                                        <Image Name="PART_ImageCover" Width="150" Height="200" Stretch="UniformToFill"
-                                               RenderOptions.BitmapScalingMode="Fant">
-                                            <Image.Clip>
-                                                <RectangleGeometry Rect="0,0,150,200" RadiusX="8" RadiusY="8" />
-                                            </Image.Clip>
-                                        </Image>
-                                    </Border>
+                                        </Grid.Style>
+                                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.4" />
+                                            </Border.Effect>
+                                        </Border>
+                                        <!-- Sets the size only; the border below draws the same picture with round corners -->
+                                        <Image Name="PART_ImageCover" MaxHeight="{DynamicResource MrCoverHeight}" Stretch="Uniform" Opacity="0"
+                                               MaxWidth="{Binding MaxHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource MrMath}, ConverterParameter=x*23/30}" />
+                                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" RenderOptions.BitmapScalingMode="Fant">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}" Stretch="Fill" />
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1"
+                                                BorderBrush="{DynamicResource NormalBorderBrush}" />
+                                    </Grid>
 
-                                    <!-- Title block: bottom left on the hero, or beside the cover without artwork. -->
-                                    <StackPanel VerticalAlignment="Bottom" Grid.Row="0">
-                                        <StackPanel.Style>
-                                            <Style TargetType="StackPanel">
-                                                <Setter Property="Margin" Value="32,0,32,44" />
-                                                <Setter Property="Grid.Column" Value="0" />
-                                                <Setter Property="Grid.ColumnSpan" Value="2" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
-                                                        <Setter Property="Grid.Column" Value="1" />
-                                                        <Setter Property="Grid.ColumnSpan" Value="1" />
-                                                        <Setter Property="Margin" Value="24,0,32,11" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
-                                                        <Setter Property="Grid.Column" Value="1" />
-                                                        <Setter Property="Grid.ColumnSpan" Value="1" />
-                                                        <Setter Property="Margin" Value="24,0,32,11" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </StackPanel.Style>
-
+                                    <!-- Name: at the bottom of the art, or above the buttons when there is no art. -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,40,0,20">
                                         <!-- Logo from Extra Metadata Loader, if it is available. -->
                                         <Border>
                                             <Border.Style>
@@ -244,166 +336,131 @@
                                         </Border>
 
                                         <!-- Name, shown when there is no logo. -->
-                                        <Border>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Visibility" Value="Visible" />
+                                        <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{PluginSettings Plugin=ExtraMetadataLoader, Path=IsLogoAvailable, FallbackValue=False}" Value="True">
                                                             <Setter Property="Visibility" Value="Collapsed" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </Border.Style>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Image Name="PART_ImageIcon" MaxHeight="48" MaxWidth="48" Margin="0,0,16,0"
-                                                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="Fant" />
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
-                                                    <TextBlock Name="PART_TextDisplayName" FontFamily="{DynamicResource FontFamily}"
-                                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="132"
-                                                               VerticalAlignment="Bottom">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="FontSize" Value="54" />
-                                                                <Setter Property="FontWeight" Value="Bold" />
-<Setter Property="LineHeight" Value="60" />
-                                                                <Setter Property="Foreground" Value="{DynamicResource MrOnArtBrush}" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
-                                                                        <Setter Property="FontSize" Value="34" />
-<Setter Property="LineHeight" Value="37" />
-                                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
-                                                                        <Setter Property="FontSize" Value="34" />
-<Setter Property="LineHeight" Value="37" />
-                                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
+                                            </Grid.Style>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Image Name="PART_ImageIcon" MaxHeight="48" MaxWidth="48" Margin="0,0,16,0"
+                                                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="Fant" />
+                                            <TextBlock Name="PART_TextDisplayName" Grid.Column="1" FontFamily="{DynamicResource MrFont}"
+                                                       FontSize="46" FontWeight="Bold" LineHeight="54" LineStackingStrategy="BlockLineHeight"
+                                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="108"
+                                                       VerticalAlignment="Bottom">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource MrOnArtBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
 
-                                                    <!-- Year and developer, only without artwork. -->
-                                                    <StackPanel Orientation="Horizontal" Margin="0,-7,0,0">
-                                                        <StackPanel.Style>
-                                                            <Style TargetType="StackPanel">
+                                        <!-- Year and developer; the dot only between two values. -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <StackPanel.Resources>
+                                                <Style x:Key="MrSubtitle" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+                                                    <Setter Property="FontSize" Value="{DynamicResource FontSizeLarge}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource MrOnArtMutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextBrushDarker}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Resources>
+                                            <TextBlock Text="{Binding Game.ReleaseDate.Year}" Style="{StaticResource MrSubtitle}" />
+                                            <TextBlock Text="&#183;" Margin="8,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource MrSubtitle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Game.ReleaseDate}" Value="{x:Null}">
                                                                 <Setter Property="Visibility" Value="Collapsed" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
-                                                                        <Setter Property="Visibility" Value="Visible" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
-                                                                        <Setter Property="Visibility" Value="Visible" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </StackPanel.Style>
-                                                        <TextBlock Text="{Binding Game.ReleaseDate.Year}" Style="{StaticResource MrStatLabel}" FontSize="{DynamicResource FontSize}" />
-                                                        <TextBlock Text=", " Style="{StaticResource MrStatLabel}" FontSize="{DynamicResource FontSize}" />
-                                                        <TextBlock Text="{Binding Game.Developers, Converter={conv:ListToStringConverter}, ConverterParameter=', '}"
-                                                                   Style="{StaticResource MrStatLabel}" FontSize="{DynamicResource FontSize}" />
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Text, ElementName=MrDeveloperText}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock x:Name="MrDeveloperText" Text="{Binding Game.Developers, Converter={conv:ListToStringConverter}, ConverterParameter=', '}"
+                                                       Style="{StaticResource MrSubtitle}" />
+                                        </StackPanel>
                                     </StackPanel>
 
-                                <!-- Action row: under the hero, or beside the cover without artwork (bottom aligned with it). -->
-                                <StackPanel VerticalAlignment="Bottom">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Grid.Row" Value="1" />
-                                            <Setter Property="Grid.Column" Value="0" />
-                                            <Setter Property="Grid.ColumnSpan" Value="2" />
-                                            <Setter Property="Margin" Value="32,0,32,0" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
-                                                    <Setter Property="Grid.Column" Value="1" />
-                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                                                    <Setter Property="Margin" Value="24,0,32,0" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
-                                                    <Setter Property="Grid.Column" Value="1" />
-                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                                                    <Setter Property="Margin" Value="24,0,32,0" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
+                                    <!-- Play, More, edit, favourite, then the stats. Everything wraps to a new line in a narrow window. -->
+                                    <WrapPanel Grid.Column="2" Grid.Row="1" Margin="0,24,0,4">
+                                        <WrapPanel Margin="0,0,24,0">
+                                            <Button Name="PART_ButtonPlayAction" Tag="play" Width="148" Height="40" Margin="0,0,8,12"
+                                                    Style="{DynamicResource PlayButton}" />
+                                            <Button Name="PART_ButtonContextAction" Tag="noicon" Width="148" Height="40" Margin="0,0,8,12"
+                                                    Style="{DynamicResource PlayButton}" />
+                                            <Button Name="PART_ButtonMoreActions" Content="{DynamicResource LOCMoreAction}"
+                                                    Style="{StaticResource MrQuietButton}" Padding="16,0" Margin="0,0,8,12" />
+                                            <Button Name="PART_ButtonEditGame" Width="40" Height="40" Padding="0" Margin="0,0,8,12"
+                                                    Focusable="False" Style="{StaticResource MrQuietButton}"
+                                                    Content="&#xe70f;" FontFamily="{DynamicResource MrIconFont}" FontSize="18" />
+                                            <Button Name="MrFavoriteButton" Width="40" Height="40" Padding="0" Margin="0,0,8,12"
+                                                    Focusable="False"
+                                                    FontFamily="{DynamicResource MrIconFont}" FontSize="18"
+                                                    Command="{Binding DataContext.ToggleFavoritesCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding Game.Game}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource MrQuietButton}">
+                                                        <Setter Property="Content" Value="&#xeb51;" />
+                                                        <Setter Property="ToolTip" Value="{DynamicResource LOCFavoriteGame}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Game.Game.Favorite}" Value="True">
+                                                                <Setter Property="Content" Value="&#xeb52;" />
+                                                                <Setter Property="ToolTip" Value="{DynamicResource LOCRemoveFavoriteGame}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                    </Button>
+                                        </WrapPanel>
 
-                                <!-- Gap between hero and action row. -->
-                                <Border>
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Game.DisplayBackgroundImageObject}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Border Style="{DynamicResource MrHeroGap}" />
-                                </Border>
-
-                                <!-- Action row: Play, More, edit, favourite, then the stats. -->
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Name="PART_ButtonPlayAction" Tag="play" Width="148" Height="40"
-                                            Style="{DynamicResource PlayButton}" />
-                                    <Button Name="PART_ButtonContextAction" Tag="noicon" Width="148" Height="40" Margin="0"
-                                            Style="{DynamicResource PlayButton}" />
-                                    <Button Name="PART_ButtonMoreActions" Content="{DynamicResource LOCMoreAction}"
-                                            Style="{StaticResource MrQuietButton}" Padding="16,0" Margin="8,0,0,0" />
-                                    <Button Name="PART_ButtonEditGame" Width="40" Height="40" Padding="0" Margin="8,0,0,0"
-                                            Focusable="False" Style="{StaticResource MrQuietButton}"
-                                            Content="&#xe70f;" FontFamily="{DynamicResource MrIconFont}" FontSize="18" />
-                                    <Button Name="MrFavoriteButton" Width="40" Height="40" Padding="0" Margin="8,0,0,0"
-                                            Focusable="False"
-                                            Content="&#xeb51;" FontFamily="{DynamicResource MrIconFont}" FontSize="18"
-                                            Command="{Binding DataContext.ToggleFavoritesCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding Game.Game}"
-                                            ToolTip="{DynamicResource LOCFavoriteGame}">
-                                        <Button.Style>
-                                            <Style TargetType="Button" BasedOn="{StaticResource MrQuietButton}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Game.Game.Favorite}" Value="True">
-                                                        <Setter Property="Content" Value="&#xeb52;" />
-                                                        <Setter Property="ToolTip" Value="{DynamicResource LOCRemoveFavoriteGame}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                    </Button>
-
-                                    <StackPanel Name="PART_ElemPlayTime" Margin="32,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource LOCTimePlayed}" Style="{StaticResource MrStatLabel}" />
-                                        <TextBlock Name="PART_TextPlayTime" Style="{StaticResource MrStatValue}" />
-                                    </StackPanel>
-                                    <StackPanel Name="PART_ElemLastPlayed" Margin="32,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource LOCLastPlayed}" Style="{StaticResource MrStatLabel}" />
-                                        <TextBlock Name="PART_TextLastActivity" Style="{StaticResource MrStatValue}" />
-                                    </StackPanel>
-                                    <StackPanel Name="PART_ElemCompletionStatus" Margin="32,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource LOCCompletionStatus}" Style="{StaticResource MrStatLabel}" />
-                                        <Button Name="PART_ButtonCompletionStatus" Style="{StaticResource MrStatButton}" />
-                                    </StackPanel>
-                                    <StackPanel Name="PART_ElemInstallSize" Margin="32,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource LOCInstallSizeLabel}" Style="{StaticResource MrStatLabel}" />
-                                        <TextBlock Name="PART_TextInstallSize" Style="{StaticResource MrStatValue}" />
-                                    </StackPanel>
-                                    <StackPanel Name="PART_ElemCommunityScore" Margin="32,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{DynamicResource LOCCommunityScore}" Style="{StaticResource MrStatLabel}" />
-                                        <TextBlock Name="PART_TextCommunityScore" Style="{DynamicResource TextBlockGameScore}" />
-                                    </StackPanel>
-                                </StackPanel>
-                                </StackPanel>
+                                        <StackPanel Name="PART_ElemPlayTime" Margin="0,0,32,12" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource LOCTimePlayed}" Style="{StaticResource MrStatLabel}" />
+                                            <TextBlock Name="PART_TextPlayTime" Style="{StaticResource MrStatValue}" />
+                                        </StackPanel>
+                                        <StackPanel Name="PART_ElemLastPlayed" Margin="0,0,32,12" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource LOCLastPlayed}" Style="{StaticResource MrStatLabel}" />
+                                            <TextBlock Name="PART_TextLastActivity" Style="{StaticResource MrStatValue}" />
+                                        </StackPanel>
+                                        <StackPanel Name="PART_ElemCompletionStatus" Margin="0,0,32,12" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource LOCCompletionStatus}" Style="{StaticResource MrStatLabel}" />
+                                            <Button Name="PART_ButtonCompletionStatus" Style="{StaticResource MrStatButton}" />
+                                        </StackPanel>
+                                        <StackPanel Name="PART_ElemInstallSize" Margin="0,0,32,12" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource LOCInstallSizeLabel}" Style="{StaticResource MrStatLabel}" />
+                                            <TextBlock Name="PART_TextInstallSize" Style="{StaticResource MrStatValue}" />
+                                        </StackPanel>
+                                        <StackPanel Name="PART_ElemCommunityScore" Margin="0,0,32,12" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource LOCCommunityScore}" Style="{StaticResource MrStatLabel}" />
+                                            <TextBlock Name="PART_TextCommunityScore" Style="{DynamicResource TextBlockGameScore}" />
+                                        </StackPanel>
+                                    </WrapPanel>
                                 </Grid>
 
                                         <Border Name="PART_ElemRecentActivity" MaxHeight="0" ClipToBounds="True" BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="0,1,0,0" Padding="0,9,0,10">
@@ -415,7 +472,7 @@
                                         </Border>
 
                                 <!-- Link chips. -->
-                                <StackPanel Name="PART_ElemLinks" Margin="32,22,32,0">
+                                <StackPanel Name="PART_ElemLinks" Margin="16,14,20,0">
                                     <ItemsControl Name="PART_ItemsLinks" >
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -425,11 +482,11 @@
                                     </ItemsControl>
                                 </StackPanel>
 
-                                <!-- Two columns, 3 : 2, 40px apart. -->
-                                <Grid Margin="32,22,32,0">
+                                <!-- Two columns of cards, 3 : 2. -->
+                                <Grid Margin="16,14,20,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="3*" />
-                                        <ColumnDefinition Width="40" />
+                                        <ColumnDefinition Width="12" />
                                         <ColumnDefinition Width="2*" />
                                     </Grid.ColumnDefinitions>
 
@@ -437,7 +494,7 @@
                                         <ContentControl Name="ExtraMetadataLoader_VideoLoaderControl">
                                             <ContentControl.Style>
                                                 <Style TargetType="ContentControl">
-                                                    <Setter Property="Margin" Value="0,0,0,22" />
+                                                    <Setter Property="Margin" Value="0,0,0,12" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
                                                             <Setter Property="Margin" Value="0" />
@@ -447,18 +504,18 @@
                                             </ContentControl.Style>
                                         </ContentControl>
 
-                                        <StackPanel Name="PART_ElemDescription">
+                                        <ContentControl Name="PART_ElemDescription" Style="{StaticResource MrCard}" Padding="20,18,20,10" Margin="0,0,0,12"><StackPanel>
                                             <TextBlock Text="{DynamicResource LOCGameDescriptionTitle}" Style="{StaticResource MrSectionHeading}" />
                                             <HtmlTextView Name="PART_HtmlDescription"
                                                           HtmlFontSize="{DynamicResource FontSize}"
-                                                          HtmlFontFamily="{DynamicResource FontFamily}"
+                                                          HtmlFontFamily="{DynamicResource MrFont}"
                                                           Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource GlyphBrush}" BorderThickness="0"
                                                           HtmlForeground="{Binding Foreground.Color, RelativeSource={RelativeSource Self}}"
                                                           LinkForeground="{Binding BorderBrush.Color, RelativeSource={RelativeSource Self}}"
                                                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                                           ScrollViewer.VerticalScrollBarVisibility="Disabled"
                                                           pbeh:FocusBahaviors.BlockBringIntoViewRequest="True" />
-                                        </StackPanel>
+                                        </StackPanel></ContentControl>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="2">
@@ -466,6 +523,8 @@
                                             <!-- Buttons in the detail rows use the neutral value style. -->
                                             <Style TargetType="Button" BasedOn="{StaticResource MrSingleValue}" />
                                             <Style TargetType="ItemsControl">
+                                                <!-- numbers the values, so that the last one gets no comma (PropertyItemButton.xaml) -->
+                                                <Setter Property="AlternationCount" Value="{Binding Items.Count, RelativeSource={RelativeSource Self}, Mode=OneWay}" />
                                                 <Setter Property="HorizontalAlignment" Value="Right" />
                                                 <Setter Property="VerticalAlignment" Value="Center" />
                                                 <Setter Property="ItemContainerStyle" Value="{StaticResource MrDetailItem}" />
@@ -479,6 +538,7 @@
                                             </Style>
                                         </StackPanel.Resources>
 
+                                        <ContentControl Style="{StaticResource MrCard}" Padding="20,18,20,8" Margin="0,0,0,12"><StackPanel>
                                         <TextBlock Text="{DynamicResource LOCGameDetails}" Style="{StaticResource MrSectionHeading}" />
 
                                         <Border Name="PART_ElemPlatform" BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="0,1,0,0" Padding="0,9,0,10">
@@ -609,18 +669,20 @@
                                             </Grid>
                                         </Border>
 
-                                        <StackPanel Name="PART_ElemNotes" Margin="0,22,0,0">
+                                        </StackPanel></ContentControl>
+
+                                        <ContentControl Name="PART_ElemNotes" Style="{StaticResource MrCard}" Margin="0,0,0,12"><StackPanel>
                                             <TextBlock Text="{DynamicResource LOCNotesLabel}" Style="{StaticResource MrSectionHeading}" />
                                             <TextBox Name="PART_TextNotes" IsReadOnly="True" BorderThickness="0"
                                                      Background="{DynamicResource ExpanderBackgroundBrush}"
                                                      Foreground="{DynamicResource TextBrush}"
                                                      AcceptsReturn="True" TextWrapping="Wrap" Padding="0" Margin="-2,0,0,0" />
-                                        </StackPanel>
+                                        </StackPanel></ContentControl>
                                     </StackPanel>
                                 </Grid>
 
                                 <!-- Extension sections: shown only when the extension is installed. -->
-                                <StackPanel Margin="32,22,32,28">
+                                <StackPanel Margin="16,0,20,4">
                                     <Border CornerRadius="{DynamicResource MrRadiusLarge}" Padding="16" Margin="0,0,0,12"
                                             Background="{DynamicResource MrCardBrush}"
                                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1">
@@ -654,7 +716,7 @@
                                             <ContentControl Name="SuccessStory_PluginCompactUnlocked" Margin="0,12,0,0" />
                                         </StackPanel>
                                     </Border>
-                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Padding="16" Margin="0"
+                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Padding="16" Margin="0,0,0,12"
                                             Background="{DynamicResource MrCardBrush}"
                                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1">
                                         <Border.Style>

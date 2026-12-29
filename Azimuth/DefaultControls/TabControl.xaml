@@ -43,8 +43,8 @@
                                 </TabPanel.RenderTransform>
                             </TabPanel>
                         </Border>
-                        <!-- Content area: a card -->
-                        <Border x:Name="ContentPanel" Grid.Column="0" Grid.Row="1" Margin="0,8,0,0"
+                        <!-- Content area: a rounded page, so that group boxes on it still read as cards -->
+                        <Border x:Name="ContentPanel" Grid.Column="0" Grid.Row="1" Margin="8"
                                 CornerRadius="{DynamicResource MrRadiusLarge}"
                                 BorderThickness="{DynamicResource ControlBorderThickness}"
                                 BorderBrush="{DynamicResource PanelSeparatorBrush}"
@@ -61,7 +61,7 @@
                             <Setter Property="Height" TargetName="RowDefinition1" Value="Auto" />
                             <Setter Property="Grid.Row" TargetName="HeaderBorder" Value="1"/>
                             <Setter Property="BorderThickness" TargetName="HeaderBorder" Value="0,1,0,0"/>
-                            <Setter Property="CornerRadius" TargetName="ContentPanel" Value="0,0,12,12"/>
+                            <Setter Property="Margin" TargetName="ContentPanel" Value="8"/>
                             <Setter Property="CornerRadius" TargetName="HeaderBorder" Value="0"/>
                         </Trigger>
                         <Trigger Property="TabStripPlacement" Value="Left">
@@ -73,11 +73,10 @@
                             <Setter Property="Height" TargetName="RowDefinition0" Value="*" />
                             <Setter Property="Height" TargetName="RowDefinition1" Value="0" />
                             <Setter Property="Grid.Column" TargetName="HeaderBorder" Value="0"/>
-                            <Setter Property="BorderThickness" TargetName="HeaderBorder" Value="0,0,1,0"/>
+                            <Setter Property="BorderThickness" TargetName="HeaderBorder" Value="0"/>
                             <Setter Property="Margin" TargetName="HeaderBorder" Value="0,0,0,0"/>
-                            <Setter Property="Margin" TargetName="ContentPanel" Value="0,0,0,0"/>
+                            <Setter Property="Margin" TargetName="ContentPanel" Value="8"/>
                             <Setter Property="CornerRadius" TargetName="HeaderBorder" Value="0"/>
-                            <Setter Property="CornerRadius" TargetName="ContentPanel" Value="0,12,12,0"/>
                         </Trigger>
                         <Trigger Property="TabStripPlacement" Value="Right">
                             <Setter Property="Grid.Row" TargetName="HeaderPanel" Value="0" />
@@ -88,8 +87,8 @@
                             <Setter Property="Height" TargetName="RowDefinition0" Value="*" />
                             <Setter Property="Height" TargetName="RowDefinition1" Value="0" />
                             <Setter Property="Grid.Column" TargetName="HeaderBorder" Value="1"/>
-                            <Setter Property="BorderThickness" TargetName="HeaderBorder" Value="1,0,0,0"/>
-                            <Setter Property="CornerRadius" TargetName="ContentPanel" Value="12,0,0,12"/>
+                            <Setter Property="BorderThickness" TargetName="HeaderBorder" Value="0"/>
+                            <Setter Property="Margin" TargetName="ContentPanel" Value="8"/>
                             <Setter Property="CornerRadius" TargetName="HeaderBorder" Value="0"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

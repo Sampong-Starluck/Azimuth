@@ -13,6 +13,50 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DetailsViewGameOverview}">
+                    <ControlTemplate.Resources>
+                        <math:MathConverter x:Key="MrScrollMath" />
+                    </ControlTemplate.Resources>
+                    <Grid>
+                    <!-- Artwork that fills the window gets darker while the page is scrolled, because the text then moves over its clear
+                         part. Much larger than the page: it has to cover the window behind the sidebar and the top bar too. -->
+                    <Canvas IsHitTestVisible="False">
+                        <Canvas.Style>
+                            <Style TargetType="Canvas">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Canvas.Style>
+                        <Rectangle x:Name="MrFillDim" Canvas.Left="-1000" Canvas.Top="-1000" Width="12000" Height="8000"
+                                   Fill="{DynamicResource WindowBackgourndBrush}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="Opacity" Value="0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding VerticalOffset, ElementName=PART_ScrollViewHost, Converter={StaticResource MrScrollMath}, ConverterParameter=x &gt; 40}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.75" Duration="0:0:0.25" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Canvas>
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                                   VerticalScrollBarVisibility="Auto"
                                   Style="{DynamicResource DetailsScrollViewer}"
@@ -33,27 +77,44 @@
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ContentControl">
                                                 <Grid>
-                                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                                    <Border x:Name="ShadowDark" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
                                                             Style="{DynamicResource MrOnlyDark}">
                                                         <Border.Effect>
                                                             <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Opacity="0.35" />
                                                         </Border.Effect>
                                                     </Border>
-                                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                                    <Border x:Name="ShadowLight" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
                                                             Style="{DynamicResource MrOnlyLight}">
                                                         <Border.Effect>
                                                             <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.08" />
                                                         </Border.Effect>
                                                     </Border>
-                                                    <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                                    <Border x:Name="Surface" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
                                                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1" />
                                                     <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0"
                                                             Style="{DynamicResource MrOnlyDark}" />
                                                     <ContentPresenter Margin="{TemplateBinding Padding}" />
                                                 </Grid>
+                                                <!-- See-through on artwork that fills the window -->
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                        <Setter TargetName="ShadowDark" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="ShadowLight" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="Surface" Property="Background" Value="{DynamicResource MrGlassBrush}" />
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Setter.Value>
                                     </Setter>
+                                </Style>
+
+                                <!-- Parts of the framed artwork and the Play bar card: gone when the artwork fills the window (Library.xaml draws it then) -->
+                                <Style x:Key="MrFramedOnly" TargetType="FrameworkElement">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
 
                                 <!-- Quiet 40px button: outlined, radius 8. -->
@@ -197,16 +258,29 @@
 
                                     <Grid Grid.ColumnSpan="4" MinHeight="340" Margin="16,16,20,0"
                                           MaxHeight="{Binding Width, ElementName=MrArtShare, Converter={StaticResource MrMath}, ConverterParameter=x*680/54}">
-                                        <Grid.Height>
-                                            <MultiBinding Converter="{StaticResource MrMath}" ConverterParameter="Round(x * y / 100)" Mode="OneWay">
-                                                <Binding ElementName="PART_ScrollViewHost" Path="ViewportHeight" />
-                                                <Binding ElementName="MrArtShare" Path="Width" />
-                                            </MultiBinding>
-                                        </Grid.Height>
                                         <Grid.Style>
                                             <Style TargetType="Grid">
                                                 <Setter Property="Visibility" Value="Visible" />
+                                                <Setter Property="Height">
+                                                    <Setter.Value>
+                                                        <MultiBinding Converter="{StaticResource MrMath}" ConverterParameter="Round(x * y / 100)" Mode="OneWay">
+                                                            <Binding ElementName="PART_ScrollViewHost" Path="ViewportHeight" />
+                                                            <Binding ElementName="MrArtShare" Path="Width" />
+                                                        </MultiBinding>
+                                                    </Setter.Value>
+                                                </Setter>
                                                 <Style.Triggers>
+                                                    <!-- A little higher when the artwork fills the window. Library.xaml has the same numbers. -->
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                        <Setter Property="Height">
+                                                            <Setter.Value>
+                                                                <MultiBinding Converter="{StaticResource MrMath}" ConverterParameter="Round(x * y / 90)" Mode="OneWay">
+                                                                    <Binding ElementName="PART_ScrollViewHost" Path="ViewportHeight" />
+                                                                    <Binding ElementName="MrArtShare" Path="Width" />
+                                                                </MultiBinding>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
                                                     <DataTrigger Binding="{Binding BackgroundVisibility}" Value="Collapsed">
                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                     </DataTrigger>
@@ -218,9 +292,9 @@
                                         </Grid.Style>
 
                                         <!-- The rounded shape that cuts the picture; also its colour while the picture loads -->
-                                        <Border x:Name="MrArtShape" CornerRadius="{DynamicResource MrRadiusLarge}"
+                                        <Border x:Name="MrArtShape" CornerRadius="{DynamicResource MrRadiusLarge}" Style="{StaticResource MrFramedOnly}"
                                                 Background="{DynamicResource GridItemBackgroundBrush}" />
-                                        <Grid>
+                                        <Grid Style="{StaticResource MrFramedOnly}">
                                             <Grid.OpacityMask>
                                                 <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
                                             </Grid.OpacityMask>
@@ -252,7 +326,7 @@
                                             </Grid>
                                         </Grid>
                                         <Border CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1" IsHitTestVisible="False"
-                                                BorderBrush="{DynamicResource PanelSeparatorBrush}" />
+                                                BorderBrush="{DynamicResource PanelSeparatorBrush}" Style="{StaticResource MrFramedOnly}" />
 
                                         <!-- Where the game comes from (Steam, GOG...) -->
                                         <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14" Padding="9,3,9,4"
@@ -276,7 +350,9 @@
                                     </Grid>
 
                                     <!-- Play bar card; its content is the WrapPanel below, which starts beside the cover -->
-                                    <ContentControl Grid.Row="1" Grid.ColumnSpan="4" Margin="16,8,20,0" Style="{StaticResource MrCard}" />
+                                    <Grid Grid.Row="1" Grid.ColumnSpan="4" Margin="16,8,20,0" Style="{StaticResource MrFramedOnly}">
+                                        <ContentControl Style="{StaticResource MrCard}" />
+                                    </Grid>
                                     <!-- Cover: the whole picture in its own shape, never cropped. Hidden when there is none or when it's turned off in Playnite. -->
                                     <Grid Grid.Column="1" Grid.RowSpan="2"
                                           HorizontalAlignment="Left" VerticalAlignment="Bottom">
@@ -684,12 +760,15 @@
                                 <!-- Extension sections: shown only when the extension is installed. -->
                                 <StackPanel Margin="16,0,20,4">
                                     <Border CornerRadius="{DynamicResource MrRadiusLarge}" Padding="16" Margin="0,0,0,12"
-                                            Background="{DynamicResource MrCardBrush}"
                                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="Background" Value="{DynamicResource MrCardBrush}" />
                                                 <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                        <Setter Property="Background" Value="{DynamicResource MrGlassBrush}" />
+                                                    </DataTrigger>
                                                     <DataTrigger Binding="{PluginStatus Plugin=HowLongToBeat, Status=Installed}" Value="True">
                                                         <Setter Property="Visibility" Value="Visible" />
                                                     </DataTrigger>
@@ -699,12 +778,15 @@
                                         <ContentControl Name="HowLongToBeat_PluginProgressBar" />
                                     </Border>
                                     <Border CornerRadius="{DynamicResource MrRadiusLarge}" Padding="16" Margin="0,0,0,12"
-                                            Background="{DynamicResource MrCardBrush}"
                                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="Background" Value="{DynamicResource MrCardBrush}" />
                                                 <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                        <Setter Property="Background" Value="{DynamicResource MrGlassBrush}" />
+                                                    </DataTrigger>
                                                     <DataTrigger Binding="{PluginStatus Plugin=SuccessStory, Status=Installed}" Value="True">
                                                         <Setter Property="Visibility" Value="Visible" />
                                                     </DataTrigger>
@@ -717,12 +799,15 @@
                                         </StackPanel>
                                     </Border>
                                     <Border CornerRadius="{DynamicResource MrRadiusLarge}" Padding="16" Margin="0,0,0,12"
-                                            Background="{DynamicResource MrCardBrush}"
                                             BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="Background" Value="{DynamicResource MrCardBrush}" />
                                                 <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                        <Setter Property="Background" Value="{DynamicResource MrGlassBrush}" />
+                                                    </DataTrigger>
                                                     <DataTrigger Binding="{PluginStatus Plugin=GameActivity, Status=Installed}" Value="True">
                                                         <Setter Property="Visibility" Value="Visible" />
                                                     </DataTrigger>
@@ -735,6 +820,7 @@
                             </StackPanel>
                         </Grid>
                     </ScrollViewer>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

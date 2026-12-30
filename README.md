@@ -2,7 +2,7 @@
 
 A calm, modern theme for the [Playnite](https://playnite.link) desktop client, in dark, light or following Windows, with a matching dark theme for Fullscreen mode.
 
-Azimuth brings the look of [Meridian for Steam](https://github.com/Sampong-Starluck/Meridian) to Playnite: neutral surfaces, hairline borders, one accent color, and every part of the page on its own rounded card.
+Azimuth brings the look of [Meridian for Steam](https://github.com/Sampong-Starluck/Meridian) to Playnite: neutral surfaces, hairline borders, one accent color, and the artwork of the selected game behind it all.
 
 ![The library with covers in a grid, the sidebar on the left and the game panel on the right](screenshots/library.png)
 
@@ -10,11 +10,11 @@ Azimuth brings the look of [Meridian for Steam](https://github.com/Sampong-Starl
 
 - **Dark, light or follow Windows.** The desktop theme uses your Windows app mode when Playnite starts.
 - **Saved filters in the sidebar.** Your filter presets sit in a Library folder that you can open and close.
-- **Artwork and cover together.** Game pages open with large framed artwork that grows with the window, and the whole cover, never cropped, in front of it.
+- **Artwork that fills the window.** In dark mode, the selected game's artwork lies behind the whole window, with the whole cover, never cropped, in front of it. Prefer cards? One option puts the artwork back in a frame, which is also how light mode looks.
 - **Clear game pages.** One filled Play button with your play time and score beside it, then the description and details on their own cards.
 - **A game panel that slides in.** In the grid, select a game to see its artwork and details beside the covers. Close it to give the covers the full width.
 - **Matching windows.** Menus, dialogs, Settings, Add-ons, search and statistics use the same colors and corners.
-- **Made for the couch too.** Azimuth Fullscreen shows the artwork, name and facts of the selected game beside large covers, with clear focus rings and controller button hints.
+- **Made for the couch too.** In Azimuth Fullscreen, the selected game's artwork fills the screen, with its name and facts beside large covers, with clear focus rings and controller button hints.
 - **Yours to change.** Accent color, background, font, corners, sizes and what the sidebar shows, all with the Theme Options extension. See [Options](#options).
 
 ## Screenshots
@@ -121,6 +121,7 @@ Most changes show as soon as you save them. Restart Playnite after you change **
 
 | Option | Choices | Default |
 | --- | --- | --- |
+| **Artwork fills the window (dark mode)** | On, off. When it's off, the artwork is a framed picture and every part of the page is a card, as in light mode. | On |
 | **Sidebar width** | 200 to 340 | 236 |
 | **Artwork height on the game page (%)** | 40 to 75% of the visible page | 54 |
 | **Cover height on the game page** | 200 to 400 | 300 |
@@ -137,6 +138,7 @@ Settings always stays in the sidebar.
 
 | Option | Choices | Default |
 | --- | --- | --- |
+| **Artwork fills the screen** | On, off. When it's off, the artwork is a framed picture. | On |
 | **Show the selected game beside the covers** | On, off. When it's off, the covers use the full width. | On |
 | **Show the button hints at the bottom** | On, off | On |
 | **Slide panels in** | On, off | On |
@@ -147,6 +149,7 @@ Settings always stays in the sidebar.
 - **Font:** the desktop theme uses its own font, so the font in Playnite's settings changes nothing until you set the **Font** option to **The font in Playnite's settings**.
 - **Fullscreen is always dark**, since it's made for a TV across the room.
 - **Fullscreen covers:** Playnite's Layout settings (columns, rows and spacing) decide how large the covers are.
+- **Desktop artwork:** it fills the window in dark mode only, because dark text on a picture is hard to read. The theme does its own darkening, so Playnite's background image settings for blur and darkening don't change it.
 - **Fullscreen artwork:** the library shows it when Show Background Image on Main Screen is on, under Settings > Visuals. The darkening and blur settings there apply too.
 - **Language:** the themes use Playnite's own translations. Only the Fullscreen hints "Select", "Previous game" and "Next game" are always in English.
 - **If Playnite doesn't start properly with the theme:** close Playnite, remove the theme folder and start it again. It goes back to the default theme.

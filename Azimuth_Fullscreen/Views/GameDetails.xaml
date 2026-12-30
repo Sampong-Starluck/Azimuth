@@ -18,8 +18,51 @@
                           KeyboardNavigation.TabNavigation="Cycle"
                           KeyboardNavigation.ControlTabNavigation="Cycle">
 
-                        <!-- The same parts as the desktop game page: the artwork as a framed picture with the name on it, a Play bar card
-                             with the cover standing in it, then the description and the details as cards. -->
+                        <!-- Draws nothing. Tag = the "Artwork fills the screen" setting -->
+                        <Border x:Name="MrArtFillOn" Tag="{DynamicResource MrArtFill}" IsHitTestVisible="False" />
+
+                        <!-- The artwork fills the screen; it darkens towards the bottom so the name and the cards stay readable -->
+                        <Grid ClipToBounds="True" IsHitTestVisible="False">
+                            <Grid.Resources>
+                                <Style x:Key="MrFillOnly" TargetType="FrameworkElement">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, ElementName=MrArtFillOn}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Resources>
+                            <Grid Style="{StaticResource MrFillOnly}">
+                                <!-- No artwork: a faint cover fills the space -->
+                                <Image Stretch="UniformToFill" Opacity="0.16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                    <Setter Property="Source" Value="{Binding Source, ElementName=PART_ImageCover}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                                <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <Rectangle>
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#0009090B" Offset="0.1" />
+                                            <GradientStop Color="#5009090B" Offset="0.28" />
+                                            <GradientStop Color="#A009090B" Offset="0.42" />
+                                            <GradientStop Color="#D009090B" Offset="0.7" />
+                                            <GradientStop Color="#EB09090B" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+                            </Grid>
+                        </Grid>
+
+                        <!-- The same parts as the desktop game page: the name on the artwork, a Play bar card with the cover standing in it, then the
+                             description and the details as cards. When the artwork doesn't fill the screen, it's a framed picture behind the name. -->
                         <Grid Margin="64,40,64,104">
                             <Grid.Resources>
                                 <Style x:Key="MrFactLabel" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
@@ -41,6 +84,19 @@
                                     <Setter Property="Background" Value="{DynamicResource OverlayMenuBackgroundBrush}" />
                                     <Setter Property="BorderBrush" Value="{DynamicResource MrCardEdgeBrush}" />
                                     <Setter Property="BorderThickness" Value="1" />
+                                    <Style.Triggers>
+                                        <!-- Slightly see-through on the artwork -->
+                                        <DataTrigger Binding="{Binding Tag, ElementName=MrArtFillOn}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource MrGlassBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                                <Style x:Key="MrFramedOnly" TargetType="FrameworkElement">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, ElementName=MrArtFillOn}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
                                 <Style x:Key="MrDescriptionCard" TargetType="Border" BasedOn="{StaticResource MrCardBorder}">
                                     <Style.Triggers>
@@ -91,10 +147,10 @@
                                 <ColumnDefinition Width="36" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- Artwork -->
-                            <Border x:Name="MrArtShape" Grid.ColumnSpan="4" CornerRadius="{DynamicResource MrRadiusLarge}"
+                            <!-- Framed artwork -->
+                            <Border x:Name="MrArtShape" Grid.ColumnSpan="4" Style="{StaticResource MrFramedOnly}" CornerRadius="{DynamicResource MrRadiusLarge}"
                                     Background="{DynamicResource OverlayMenuBackgroundBrush}" />
-                            <Grid Grid.ColumnSpan="4" ClipToBounds="True">
+                            <Grid Grid.ColumnSpan="4" ClipToBounds="True" Style="{StaticResource MrFramedOnly}">
                                 <Grid.OpacityMask>
                                     <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
                                 </Grid.OpacityMask>
@@ -110,8 +166,13 @@
                                         </Style>
                                     </Image.Style>
                                 </Image>
-                                <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
-                                           VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <!-- The same picture as PART_ImageBackground, with the same blur and darkening -->
+                                <FadeImage Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Source="{Binding Source, ElementName=PART_ImageBackground}"
+                                           AnimationEnabled="{Binding AnimationEnabled, ElementName=PART_ImageBackground}"
+                                           IsBlurEnabled="{Binding IsBlurEnabled, ElementName=PART_ImageBackground}"
+                                           BlurAmount="{Binding BlurAmount, ElementName=PART_ImageBackground}"
+                                           ImageDarkeningBrush="{Binding ImageDarkeningBrush, ElementName=PART_ImageBackground}" />
                                 <!-- Behind the name only: dark at the lower left, clear above and to the right -->
                                 <Rectangle Height="300" VerticalAlignment="Bottom">
                                     <Rectangle.Fill>
@@ -129,7 +190,7 @@
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
                             </Grid>
-                            <Border Grid.ColumnSpan="4" CornerRadius="{DynamicResource MrRadiusLarge}" IsHitTestVisible="False"
+                            <Border Grid.ColumnSpan="4" CornerRadius="{DynamicResource MrRadiusLarge}" IsHitTestVisible="False" Style="{StaticResource MrFramedOnly}"
                                     BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}" />
 
                             <!-- Play bar -->

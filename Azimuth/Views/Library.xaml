@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:math="clr-namespace:HexInnovation;assembly=MathConverter"
                     mc:Ignorable="d">
 
     <Style TargetType="{x:Type Library}">
@@ -19,25 +20,323 @@
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
 
-                        <TopPanel DockPanel.Dock="Top" Grid.Row="0" />
+                        <!-- The artwork behind the whole window: the "Artwork fills the window" setting, in dark mode. The sidebar, the top bar and the
+                             page are see-through then. The dark parts over the picture are the window colour, so it always fades into the window. -->
+                        <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+                            <Grid.Resources>
+                                <math:MathConverter x:Key="MrMath" />
+                                <!-- As large as the window, sidebar included: it stands in a Canvas and starts at the side away from the sidebar -->
+                                <Style x:Key="MrWindowSize" TargetType="Grid">
+                                    <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=MainWindow}}" />
+                                    <Setter Property="Height" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=MainWindow}}" />
+                                    <Setter Property="Canvas.Right" Value="0" />
+                                    <Setter Property="Canvas.Bottom" Value="0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Right">
+                                            <Setter Property="Canvas.Left" Value="0" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Bottom">
+                                            <Setter Property="Canvas.Top" Value="0" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                                <!-- Loads the picture only while it shows -->
+                                <Style x:Key="MrFillImage" TargetType="FadeImage">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsVisible" Value="True">
+                                            <Setter Property="Source" Value="{Binding SelectedGameDetails.Game.DisplayBackgroundImageObject}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                                <Style x:Key="MrGamePageOnly" TargetType="FrameworkElement">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Details">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Resources>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedGameDetails.BackgroundVisibility}" Value="Collapsed">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+
+                            <!-- Game page, list, and covers without the game panel: the picture fills the window -->
+                            <Canvas>
+                                <Canvas.Style>
+                                    <Style TargetType="Canvas">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Grid" />
+                                                    <Condition Binding="{Settings GridViewSideBarVisible}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Canvas.Style>
+                                <Grid Style="{StaticResource MrWindowSize}">
+                                    <!-- Wider than the window by the width of the sidebar (Tag), so the middle of the picture is the middle of the page -->
+                                    <Canvas>
+                                        <Grid Tag="{DynamicResource MrSidebarWidth}"
+                                              Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=MainWindow}}">
+                                            <Grid.Width>
+                                                <MultiBinding Converter="{StaticResource MrMath}" ConverterParameter="x + y" Mode="OneWay">
+                                                    <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=MainWindow}" />
+                                                    <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
+                                                </MultiBinding>
+                                            </Grid.Width>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Settings SidebarPosition}" Value="Right">
+                                                            <Setter Property="Canvas.Right" Value="0" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <FadeImage Style="{StaticResource MrFillImage}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       AnimationEnabled="{Settings BackgroundImageAnimation}" />
+                                        </Grid>
+                                    </Canvas>
+
+                                    <!-- Game page: clear at the top, dark from the name down. The first row is as high as the header of the
+                                         game page (see DetailsViewGameOverview.xaml). -->
+                                    <Grid Style="{StaticResource MrGamePageOnly}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <!-- Tag = the artwork height in percent -->
+                                        <Rectangle Tag="{DynamicResource MrArtHeight}" Margin="0,68,0,0" MinHeight="340" Fill="{DynamicResource WindowBackgourndBrush}"
+                                                   MaxHeight="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource MrMath}, ConverterParameter=x*680/54}">
+                                            <Rectangle.Height>
+                                                <MultiBinding Converter="{StaticResource MrMath}" ConverterParameter="Round(x * y / 90)" Mode="OneWay">
+                                                    <Binding ElementName="PART_Card" Path="ActualHeight" />
+                                                    <Binding RelativeSource="{RelativeSource Self}" Path="Tag" />
+                                                </MultiBinding>
+                                            </Rectangle.Height>
+                                            <Rectangle.OpacityMask>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#00000000" Offset="0.23" />
+                                                    <GradientStop Color="#30000000" Offset="0.44" />
+                                                    <GradientStop Color="#A0000000" Offset="0.755" />
+                                                    <GradientStop Color="#C0000000" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Rectangle.OpacityMask>
+                                        </Rectangle>
+                                        <Rectangle Grid.Row="1" Fill="{DynamicResource WindowBackgourndBrush}">
+                                            <Rectangle.OpacityMask>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#C0000000" Offset="0" />
+                                                    <GradientStop Color="#E0000000" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Rectangle.OpacityMask>
+                                        </Rectangle>
+                                    </Grid>
+                                    <!-- List and covers: evenly dark, because they fill the page -->
+                                    <Rectangle Fill="{DynamicResource WindowBackgourndBrush}">
+                                        <Rectangle.Style>
+                                            <Style TargetType="Rectangle">
+                                                <Setter Property="Opacity" Value="0.75" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="List">
+                                                        <Setter Property="Opacity" Value="0.6" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Details">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Rectangle.Style>
+                                    </Rectangle>
+                                </Grid>
+                            </Canvas>
+
+                            <!-- Covers with the game panel: the picture stands behind the panel and fades out behind the covers -->
+                            <DockPanel>
+                                <DockPanel.Style>
+                                    <Style TargetType="DockPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding AppSettings.ViewSettings.GamesViewType}" Value="Grid" />
+                                                    <Condition Binding="{Settings GridViewSideBarVisible}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DockPanel.Style>
+                                <!-- Empty: they take the same space as the filter and explorer panels below -->
+                                <Border DockPanel.Dock="{Settings FilterPanelPosition}" Width="{Settings FilterPanelWitdh}" Visibility="{Settings FilterPanelVisible}" />
+                                <Border DockPanel.Dock="{Settings ExplorerPanelPosition}" Width="{Settings ExplorerPanelWitdh}" Visibility="{Settings ExplorerPanelVisible}" />
+                                <Canvas x:Name="MrPanelSpace">
+                                    <!-- As wide as the panel (Tag) and 600 more on both sides. 20 = the gap beside the panel. -->
+                                    <Grid Height="{Binding ActualHeight, ElementName=MrPanelSpace}" Tag="{Settings GrdiDetailsWitdh}" MinWidth="1480" MaxWidth="1800"
+                                          Width="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource MrMath}, ConverterParameter=x+1200}">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Canvas.Right" Value="-580" />
+                                                <Setter Property="OpacityMask">
+                                                    <Setter.Value>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#00000000" Offset="0" />
+                                                            <GradientStop Color="#2F000000" Offset="0.16" />
+                                                            <GradientStop Color="#5F000000" Offset="0.33" />
+                                                            <GradientStop Color="#EF000000" Offset="0.44" />
+                                                            <GradientStop Color="#FF000000" Offset="0.62" />
+                                                        </LinearGradientBrush>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Settings GridViewDetailsPosition}" Value="Left">
+                                                        <Setter Property="Canvas.Left" Value="-588" />
+                                                        <Setter Property="OpacityMask">
+                                                            <Setter.Value>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                                    <GradientStop Color="#FF000000" Offset="0.38" />
+                                                                    <GradientStop Color="#EF000000" Offset="0.56" />
+                                                                    <GradientStop Color="#5F000000" Offset="0.67" />
+                                                                    <GradientStop Color="#2F000000" Offset="0.84" />
+                                                                    <GradientStop Color="#00000000" Offset="1" />
+                                                                </LinearGradientBrush>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <FadeImage Style="{StaticResource MrFillImage}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   AnimationEnabled="{Settings BackgroundImageAnimation}" />
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="110" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <!-- Clear at the top, dark from the name down. The first row ends where the picture ends in the framed panel. -->
+                                            <Rectangle Fill="{DynamicResource WindowBackgourndBrush}" Tag="{DynamicResource MrPanelArtHeight}"
+                                                       Height="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource MrMath}, ConverterParameter=x*300/208+64}">
+                                                <Rectangle.OpacityMask>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#00000000" Offset="0.52" />
+                                                        <GradientStop Color="#24000000" Offset="0.84" />
+                                                        <GradientStop Color="#70000000" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Rectangle.OpacityMask>
+                                            </Rectangle>
+                                            <Rectangle Grid.Row="1" Fill="{DynamicResource WindowBackgourndBrush}">
+                                                <Rectangle.OpacityMask>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#70000000" Offset="0" />
+                                                        <GradientStop Color="#B8000000" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Rectangle.OpacityMask>
+                                            </Rectangle>
+                                            <Rectangle Grid.Row="2" Fill="{DynamicResource WindowBackgourndBrush}">
+                                                <Rectangle.OpacityMask>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Color="#B8000000" Offset="0" />
+                                                        <GradientStop Color="#E4000000" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Rectangle.OpacityMask>
+                                            </Rectangle>
+                                        </Grid>
+                                    </Grid>
+                                </Canvas>
+                            </DockPanel>
+
+                            <!-- Dark behind the top bar and the sidebar -->
+                            <Canvas>
+                                <Grid Style="{StaticResource MrWindowSize}">
+                                    <Rectangle Height="190" VerticalAlignment="Top" Fill="{DynamicResource WindowBackgourndBrush}">
+                                        <Rectangle.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#B8000000" Offset="0" />
+                                                <GradientStop Color="#8C000000" Offset="0.3" />
+                                                <GradientStop Color="#00000000" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Rectangle.OpacityMask>
+                                    </Rectangle>
+                                    <!-- Fades out at 2.35 times the width of the sidebar -->
+                                    <Rectangle Width="{DynamicResource MrSidebarWidth}" Fill="{DynamicResource WindowBackgourndBrush}">
+                                        <Rectangle.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#D9000000" Offset="0" />
+                                                <GradientStop Color="#C8000000" Offset="0.29" />
+                                                <GradientStop Color="#70000000" Offset="0.53" />
+                                                <GradientStop Color="#00000000" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Rectangle.OpacityMask>
+                                        <Rectangle.Style>
+                                            <Style TargetType="Rectangle">
+                                                <Setter Property="HorizontalAlignment" Value="Left" />
+                                                <Setter Property="LayoutTransform"><Setter.Value><ScaleTransform ScaleX="2.35" /></Setter.Value></Setter>
+                                                <Style.Triggers>
+                                                    <!-- At the right with a sidebar there, or with the game list there when no sidebar is at the side -->
+                                                    <DataTrigger Binding="{Settings DetailsListPosition}" Value="Right">
+                                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                                        <Setter Property="LayoutTransform"><Setter.Value><ScaleTransform ScaleX="-2.35" /></Setter.Value></Setter>
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Settings SidebarPosition}" Value="Left" />
+                                                            <Condition Binding="{Settings ShowSidebar}" Value="True" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="HorizontalAlignment" Value="Left" />
+                                                        <Setter Property="LayoutTransform"><Setter.Value><ScaleTransform ScaleX="2.35" /></Setter.Value></Setter>
+                                                    </MultiDataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Settings SidebarPosition}" Value="Right" />
+                                                            <Condition Binding="{Settings ShowSidebar}" Value="True" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                                        <Setter Property="LayoutTransform"><Setter.Value><ScaleTransform ScaleX="-2.35" /></Setter.Value></Setter>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Rectangle.Style>
+                                    </Rectangle>
+                                </Grid>
+                            </Canvas>
+                        </Grid>
+
+                        <!-- The top bar and the side panels lie above the page: the game page darkens the whole window while it is scrolled -->
+                        <TopPanel DockPanel.Dock="Top" Grid.Row="0" Panel.ZIndex="1" />
 
                         <!-- Filter and explorer panels sit beside the card, on the window background -->
                         <DockPanel Grid.Row="1">
-                            <FilterPanel x:Name="PART_FilterPanel"
+                            <FilterPanel x:Name="PART_FilterPanel" Panel.ZIndex="1"
                                          DockPanel.Dock="{Settings FilterPanelPosition}"
                                          Width="{Settings FilterPanelWitdh}"
                                          Visibility="{Settings FilterPanelVisible}"/>
 
-                            <ExplorerPanel Visibility="{Settings ExplorerPanelVisible}"
+                            <ExplorerPanel Panel.ZIndex="1" Visibility="{Settings ExplorerPanelVisible}"
                                            DockPanel.Dock="{Settings ExplorerPanelPosition}"
                                            Width="{Settings ExplorerPanelWitdh}"/>
 
-                            <Border x:Name="PART_Card" Background="{DynamicResource MrPageBrush}"
-                                    CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1"
+                            <Border x:Name="PART_Card" CornerRadius="{DynamicResource MrRadiusLarge}"
                                     BorderBrush="{DynamicResource PanelSeparatorBrush}">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Margin" Value="8,0,8,8" />
+                                        <Setter Property="Background" Value="{DynamicResource MrPageBrush}" />
+                                        <Setter Property="BorderThickness" Value="1" />
                                         <Style.Triggers>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
@@ -46,6 +345,11 @@
                                                 </MultiDataTrigger.Conditions>
                                                 <Setter Property="Margin" Value="0,0,8,8" />
                                             </MultiDataTrigger>
+                                            <!-- No card on artwork that fills the window -->
+                                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
@@ -58,8 +362,8 @@
                                         <Border x:Name="MrCardMask" Background="White" CornerRadius="{DynamicResource MrRadiusInner}" />
                                     </Grid>
 
-                                    <!-- Everything in the card is clipped to its rounded corners by this mask -->
-                                    <Grid>
+                                    <!-- Everything in the card is clipped to its rounded corners by this mask. Without a card there is nothing to clip. -->
+                                    <Grid x:Name="MrCardContent">
                                         <Grid.OpacityMask>
                                             <VisualBrush Visual="{Binding ElementName=MrCardMask}" />
                                         </Grid.OpacityMask>
@@ -72,6 +376,11 @@
                             </Border>
                         </DockPanel>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                            <Setter TargetName="MrCardContent" Property="OpacityMask" Value="{x:Null}" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

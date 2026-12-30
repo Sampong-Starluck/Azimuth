@@ -7,8 +7,17 @@
 
     <!-- Link chip look: the code gives link buttons a tooltip (the URL), so a button with a tooltip is a chip. -->
     <ControlTemplate x:Key="MrChipButtonTemplate" TargetType="Button">
-        <Border Background="{DynamicResource MrChipBrush}" CornerRadius="{DynamicResource MrRadius}"
-                Padding="11,0" Height="30" Margin="0,0,6,6">
+        <Border CornerRadius="{DynamicResource MrRadius}" Padding="11,0" Height="30" Margin="0,0,6,6">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource MrChipBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                            <Setter Property="Background" Value="{DynamicResource MrGlassBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="{TemplateBinding Content, Converter={StaticResource ObjectToStringConverter}}"
                            FontSize="13" FontWeight="Medium" Foreground="{TemplateBinding Foreground}"

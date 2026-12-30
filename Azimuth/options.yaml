@@ -135,6 +135,10 @@ Presets:
             Value: "0"
 # The defaults below are also in Constants.xaml. Keep the two files the same.
 Variables:
+  MrArtFill:
+    Title: Artwork fills the window (dark mode)
+    Type: Boolean
+    Default: True
   MrSidebarWidth:
     Title: Sidebar width
     Type: Double

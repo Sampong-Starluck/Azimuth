@@ -50,6 +50,8 @@
     <SolidColorBrush x:Key="MrOnArtBrush" Color="#FFFAFAFA" />
     <SolidColorBrush x:Key="MrOnArtMutedBrush" Color="#FFC4C4CC" />
     <SolidColorBrush x:Key="MrArtScrimBrush" Color="#B809090B" />
+    <!-- Cards on artwork that fills the window (dark mode only) -->
+    <SolidColorBrush x:Key="MrGlassBrush" Color="#B814141A" />
     <SolidColorBrush x:Key="MrRunningBrush" Color="#FF00D492" />
 
     <FontFamily x:Key="MrIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -80,6 +82,7 @@
     <CornerRadius x:Key="MrRadiusCheck">5</CornerRadius>
 
     <!-- Defaults of the settings in options.yaml. Keep the two files the same. -->
+    <sys:Boolean x:Key="MrArtFill">True</sys:Boolean>
     <sys:Double x:Key="MrSidebarWidth">236</sys:Double>
     <sys:Double x:Key="MrArtHeight">54</sys:Double>
     <sys:Double x:Key="MrCoverHeight">300</sys:Double>

@@ -136,6 +136,10 @@ Presets:
             Value: "0"
 # The defaults below are also in Constants.xaml. Keep the two files the same.
 Variables:
+  MrArtFill:
+    Title: Artwork fills the screen
+    Type: Boolean
+    Default: True
   MrShowGameCard:
     Title: Show the selected game beside the covers
     Type: Boolean

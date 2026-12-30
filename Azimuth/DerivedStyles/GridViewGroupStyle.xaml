@@ -8,11 +8,25 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type GroupItem}">
-                    <!-- Each group is a card: its name is the title, the covers lie inside. 12 to the next card and to the scroll bar. -->
-                    <Grid Margin="0,0,12,12">
-                    <Control Style="{DynamicResource MrCardBack}" />
+                    <!-- Each group is a card: its name is the title, the covers lie inside. 12 to the next card and to the scroll bar.
+                         The side gap must be on the card and on the covers, not on this grid: Playnite plans the rows with the width of the
+                         whole group, and would leave no room for the last row in some window sizes. -->
+                    <Grid Margin="0,0,0,12">
+                    <!-- No card on artwork that fills the window -->
+                    <Grid Margin="0,0,12,0">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Control Style="{DynamicResource MrCardBack}" />
+                    </Grid>
                     <ExpanderEx BorderThickness="0" SaveGameGroupId="{Binding Name, Mode=OneWay}"
-                                IsExpanded="True" Background="Transparent" Padding="10,11,14,11">
+                                IsExpanded="True" Background="Transparent" Padding="10,11,26,11">
                         <ExpanderEx.Header>
                             <DockPanel Background="Transparent">
                                 <DockPanel.ContextMenu>
@@ -44,7 +58,8 @@
                                            Visibility="{Settings ShowGroupCount}"/>
                             </DockPanel>
                         </ExpanderEx.Header>
-                        <ItemsPresenter Margin="8,-12,8,10" />
+                        <!-- 20 = 8 inside the card + the 12 beside it -->
+                        <ItemsPresenter Margin="8,-12,20,10" />
                     </ExpanderEx>
                     </Grid>
                 </ControlTemplate>

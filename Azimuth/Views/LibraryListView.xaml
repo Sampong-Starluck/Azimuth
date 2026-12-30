@@ -22,7 +22,32 @@
                                        VerticalAlignment="Bottom" Margin="12,0,0,3" />
                         </StackPanel>
                         <!-- the table is a card; it keeps its own scrolling and ends above the card's round corners -->
-                        <Control Grid.Row="1" Style="{DynamicResource MrCardBack}" />
+                        <Grid Grid.Row="1">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Control Style="{DynamicResource MrCardBack}" />
+                        </Grid>
+                        <!-- see-through on artwork that fills the window -->
+                        <Border Grid.Row="1" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrGlassBrush}"
+                                BorderBrush="{DynamicResource PanelSeparatorBrush}" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
                         <GamesGridView x:Name="PART_ListGames" Grid.Row="1" Margin="1,1,1,8"
                                        d:DesignWidth="1280" d:DesignHeight="960" />
                     </Grid>

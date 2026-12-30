@@ -37,6 +37,10 @@
                                 </Storyboard>
                             </Grid.Resources>
 
+                            <!-- Draws nothing. Tag = the "Artwork fills the window" setting; Opacity = 1 in dark mode, 0 in light mode.
+                                 When both are on, the window gets the Tag "Fill", and the other files look for that. -->
+                            <Border x:Name="MrFillOn" Tag="{DynamicResource MrArtFill}" Style="{DynamicResource MrOnlyDark}" IsHitTestVisible="False" />
+
                             <DockPanel>
                                 <Sidebar x:Name="PART_Sidebar" Panel.ZIndex="999"
                                          DockPanel.Dock="{Settings SidebarPosition}" />
@@ -56,6 +60,15 @@
                                                AnimatedVisibility.Collapsed="{StaticResource VisibilityOff}"/>
                         </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Tag, ElementName=MrFillOn}" Value="True" />
+                                <Condition Binding="{Binding Opacity, ElementName=MrFillOn}" Value="1" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Tag" Value="Fill" />
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

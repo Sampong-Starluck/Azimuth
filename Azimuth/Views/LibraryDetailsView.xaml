@@ -18,7 +18,8 @@
                 <ControlTemplate TargetType="{x:Type LibraryDetailsView}">
                     <DockPanel d:DesignWidth="1280" d:DesignHeight="960"
                                d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
-                        <Grid DockPanel.Dock="{Settings DetailsListPosition}"
+                        <!-- Above the game page: that one darkens the whole window while it is scrolled -->
+                        <Grid DockPanel.Dock="{Settings DetailsListPosition}" Panel.ZIndex="1"
                               Width="{Settings DetailsListWitdh}">
                             <ExtendedListBox x:Name="PART_ListGames"
                                          BorderBrush="{DynamicResource PanelSeparatorBrush}"

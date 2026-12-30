@@ -126,8 +126,17 @@
 
     <!-- Left and right layout: a column with the library row, the folder and the footer (with Statistics and extension items) -->
     <ControlTemplate x:Key="MrSidebarVerticalTemplate" TargetType="{x:Type Sidebar}">
-        <Border x:Name="BorderContentHolder" Background="{DynamicResource WindowBackgourndBrush}"
-                BorderThickness="0">
+        <Border x:Name="BorderContentHolder" BorderThickness="0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource WindowBackgourndBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                            <Setter Property="Background" Value="Transparent" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid Margin="12,10,12,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -163,6 +172,10 @@
                         <Style TargetType="Grid">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsChecked, ElementName=PART_FolderToggle}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <!-- No card on artwork that fills the window -->
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -336,8 +349,18 @@
 
     <!-- Top and bottom layout: a bar of icons only -->
     <ControlTemplate x:Key="MrSidebarHorizontalTemplate" TargetType="{x:Type Sidebar}">
-        <Border x:Name="BorderContentHolder" Background="{DynamicResource WindowBackgourndBrush}"
+        <Border x:Name="BorderContentHolder"
                 BorderThickness="0,0,0,1" BorderBrush="{DynamicResource PanelSeparatorBrush}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource WindowBackgourndBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                            <Setter Property="Background" Value="Transparent" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <DockPanel Margin="8,0,8,0">
                 <Border x:Name="PART_ElemMainMenu" Background="Transparent" Width="44" Height="44"
                         DockPanel.Dock="Left" Cursor="Hand" Margin="0,0,4,0"

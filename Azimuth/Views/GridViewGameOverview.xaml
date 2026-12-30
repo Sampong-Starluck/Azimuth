@@ -4,6 +4,7 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     xmlns:pbeh="clr-namespace:Playnite.Behaviors;assembly=Playnite"
+                    xmlns:math="clr-namespace:HexInnovation;assembly=MathConverter"
                     mc:Ignorable="d">
 
     <Style TargetType="{x:Type GridViewGameOverview}">
@@ -13,6 +14,15 @@
                     <!-- A card that floats beside the covers. LibraryGridView.xaml slides it in and out. -->
                     <Grid d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameDetailsIntance}">
                         <Grid.Resources>
+                            <math:MathConverter x:Key="MrPanelMath" />
+                            <!-- The card and its picture: gone when the artwork fills the window (Library.xaml draws it then) -->
+                            <Style x:Key="MrFramedOnly" TargetType="FrameworkElement">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
                             <!-- values: TextBrush, right; accent on hover only. Shadows the app-wide style for the
                                  buttons that the code fills, so they follow this panel. -->
                             <Style x:Key="PropertyItemButton" TargetType="Button">
@@ -42,20 +52,22 @@
                             </Style>
                         </Grid.Resources>
 
-                        <!-- Shadow and surface. The shadow is on its own layer, because an effect on the card itself would blur the text in it. -->
-                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
-                                Style="{DynamicResource MrOnlyDark}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Opacity="0.5" />
-                            </Border.Effect>
-                        </Border>
-                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
-                                Style="{DynamicResource MrOnlyLight}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.12" />
-                            </Border.Effect>
-                        </Border>
-                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}" />
+                        <Grid Style="{StaticResource MrFramedOnly}">
+                            <!-- Shadow and surface. The shadow is on its own layer, because an effect on the card itself would blur the text in it. -->
+                            <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                    Style="{DynamicResource MrOnlyDark}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Opacity="0.5" />
+                                </Border.Effect>
+                            </Border>
+                            <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}"
+                                    Style="{DynamicResource MrOnlyLight}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.12" />
+                                </Border.Effect>
+                            </Border>
+                            <Border CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource MrCardBrush}" />
+                        </Grid>
 
                         <Grid Margin="1">
                             <Grid.RowDefinitions>
@@ -75,8 +87,7 @@
                                     </Style>
                                 </Grid.Style>
                                 <Grid.RowDefinitions>
-                                    <!-- MinHeight sets the height: it takes a plain number, so the option can change it -->
-                                    <RowDefinition Height="0" MinHeight="{DynamicResource MrPanelArtHeight}" />
+                                    <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" MinHeight="76" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
@@ -84,10 +95,38 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
+                                <!-- Sets the height of the art. When the artwork fills the window it is higher (Library.xaml has the same
+                                     numbers), or only a gap below the close button when there is no artwork. -->
+                                <Border x:Name="MrPanelArt" Width="0" Tag="{DynamicResource MrPanelArtHeight}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Height" Value="{DynamicResource MrPanelArtHeight}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill">
+                                                    <Setter Property="Height" Value="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource MrPanelMath}, ConverterParameter=x*300/208}" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill" />
+                                                        <Condition Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Height" Value="44" />
+                                                </MultiDataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=MainWindow}}" Value="Fill" />
+                                                        <Condition Binding="{Binding BackgroundVisibility}" Value="Collapsed" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Height" Value="44" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
                                 <!-- The shape that cuts the art to the card's round upper corners; also its colour while the picture loads -->
-                                <Border x:Name="MrArtShape" Grid.ColumnSpan="2" CornerRadius="{DynamicResource MrRadiusInnerTop}"
+                                <Border x:Name="MrArtShape" Grid.ColumnSpan="2" Style="{StaticResource MrFramedOnly}" CornerRadius="{DynamicResource MrRadiusInnerTop}"
                                         Background="{DynamicResource GridItemBackgroundBrush}" />
-                                <Grid Grid.ColumnSpan="2" ClipToBounds="True">
+                                <Grid Grid.ColumnSpan="2" ClipToBounds="True" Style="{StaticResource MrFramedOnly}" Height="{Binding Height, ElementName=MrPanelArt}">
                                     <Grid.OpacityMask>
                                         <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
                                     </Grid.OpacityMask>
@@ -406,11 +445,13 @@
                             </Grid>
                         </Grid>
 
-                        <!-- Outline and a light line along the top edge, above the art -->
-                        <Border CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource NormalBorderBrush}" />
-                        <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" IsHitTestVisible="False"
-                                Style="{DynamicResource MrOnlyDark}" />
+                        <Grid Style="{StaticResource MrFramedOnly}" IsHitTestVisible="False">
+                            <!-- Outline and a light line along the top edge, above the art -->
+                            <Border CornerRadius="{DynamicResource MrRadiusLarge}" BorderThickness="1" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource NormalBorderBrush}" />
+                            <Border CornerRadius="{DynamicResource MrRadiusInner}" Margin="1" BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" IsHitTestVisible="False"
+                                    Style="{DynamicResource MrOnlyDark}" />
+                        </Grid>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

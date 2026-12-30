@@ -68,6 +68,22 @@
                             </Style.Triggers>
                         </Style>
 
+                        <!-- Parts of the game card that show only when the artwork is framed, or only when it fills the screen -->
+                        <Style x:Key="MrFramedOnly" TargetType="FrameworkElement">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Tag, ElementName=MrArtFillOn}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                        <Style x:Key="MrFillOnly" TargetType="FrameworkElement">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Tag, ElementName=MrArtFillOn}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+
                         <!-- One fact in the game panel: label above value -->
                         <Style x:Key="MrFactLabel" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
                             <Setter Property="FontSize" Value="18" />
@@ -126,6 +142,93 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
+                            <!-- Draws nothing. Tag = the "Artwork fills the screen" setting -->
+                            <Border x:Name="MrArtFillOn" Tag="{DynamicResource MrArtFill}" IsHitTestVisible="False" />
+
+                            <!-- The selected game's artwork fills the screen. Beside the covers it's shifted to the left, so its middle shows in the free space;
+                                 when the covers use the whole width it's centred. Playnite's background settings (on or off, blur, darkening) apply. -->
+                            <Grid Grid.ColumnSpan="2" Grid.RowSpan="3" ClipToBounds="True" IsHitTestVisible="False" Style="{StaticResource MrFillOnly}">
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Margin" Value="-560,0,0,0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled, ElementName=MrCardOn}" Value="False">
+                                                    <Setter Property="Margin" Value="0" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding FilterPanelVisible}" Value="True">
+                                                    <Setter Property="Margin" Value="0" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding FilterAdditionalPanelVisible}" Value="True">
+                                                    <Setter Property="Margin" Value="0" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SubFilterVisible}" Value="True">
+                                                    <Setter Property="Margin" Value="0" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <!-- No artwork: a faint cover fills the space -->
+                                    <Image Stretch="UniformToFill" Opacity="0.16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                        <Setter Property="Source" Value="{Binding SelectedGame.CoverImageObject}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+                                    <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                                <!-- Dark behind the top bar, the facts and the button hints, clear in between -->
+                                <Rectangle>
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#B809090B" Offset="0" />
+                                            <GradientStop Color="#9909090B" Offset="0.08" />
+                                            <GradientStop Color="#0009090B" Offset="0.22" />
+                                            <GradientStop Color="#0009090B" Offset="0.42" />
+                                            <GradientStop Color="#C809090B" Offset="0.7" />
+                                            <GradientStop Color="#D909090B" Offset="0.9" />
+                                            <GradientStop Color="#EB09090B" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+                                <!-- Calmer behind the covers -->
+                                <Rectangle>
+                                    <Rectangle.Style>
+                                        <Style TargetType="Rectangle">
+                                            <Setter Property="Fill">
+                                                <Setter.Value>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="#0009090B" Offset="0.28" />
+                                                        <GradientStop Color="#A609090B" Offset="0.42" />
+                                                        <GradientStop Color="#A609090B" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled, ElementName=MrCardOn}" Value="False">
+                                                    <Setter Property="Fill" Value="#A609090B" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding FilterPanelVisible}" Value="True">
+                                                    <Setter Property="Fill" Value="#A609090B" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding FilterAdditionalPanelVisible}" Value="True">
+                                                    <Setter Property="Fill" Value="#A609090B" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SubFilterVisible}" Value="True">
+                                                    <Setter Property="Fill" Value="#A609090B" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Rectangle.Style>
+                                </Rectangle>
+                            </Grid>
+
                             <!-- Filter panels: full height, first column; the column is empty while they are closed -->
                             <DockPanel Grid.Column="0" Grid.RowSpan="3" LastChildFill="False">
                                 <Filters x:Name="PART_ElemFilters"
@@ -148,8 +251,8 @@
                                 <!-- Draws nothing. IsEnabled = the "Show the selected game" setting -->
                                 <Border x:Name="MrCardOn" IsEnabled="{DynamicResource MrShowGameCard}" IsHitTestVisible="False" />
 
-                                <!-- The selected game is a card: the artwork fills its top, name and facts are below. Playnite's background
-                                     settings (on or off, blur, darkening) apply to the artwork. -->
+                                <!-- The selected game: its name and facts, straight on the artwork. When the artwork doesn't fill the screen,
+                                     this is a card with the artwork in its upper part. -->
                                 <Grid x:Name="MrGameCard" Margin="64,132,28,116" DataContext="{Binding SelectedGame}">
                                     <Grid.Style>
                                         <Style TargetType="Grid">
@@ -177,11 +280,12 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <Border Grid.RowSpan="2" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource OverlayMenuBackgroundBrush}" />
+                                    <Border Grid.RowSpan="2" CornerRadius="{DynamicResource MrRadiusLarge}" Background="{DynamicResource OverlayMenuBackgroundBrush}"
+                                            Style="{StaticResource MrFramedOnly}" />
 
                                     <!-- The shape that cuts the artwork to the card's round upper corners -->
-                                    <Border x:Name="MrArtShape" Margin="1,1,1,0" CornerRadius="{DynamicResource MrRadiusInnerTop}" Background="{DynamicResource ControlBackgroundBrush}" />
-                                    <Grid Margin="1,1,1,0" ClipToBounds="True">
+                                    <Border x:Name="MrArtShape" Style="{StaticResource MrFramedOnly}" Margin="1,1,1,0" CornerRadius="{DynamicResource MrRadiusInnerTop}" Background="{DynamicResource ControlBackgroundBrush}" />
+                                    <Grid Margin="1,1,1,0" ClipToBounds="True" Style="{StaticResource MrFramedOnly}">
                                         <Grid.OpacityMask>
                                             <VisualBrush Visual="{Binding ElementName=MrArtShape}" />
                                         </Grid.OpacityMask>
@@ -197,8 +301,13 @@
                                                 </Style>
                                             </Image.Style>
                                         </Image>
-                                        <FadeImage x:Name="PART_ImageBackground" Stretch="UniformToFill"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <!-- The same picture as PART_ImageBackground, with the same blur and darkening -->
+                                        <FadeImage Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Source="{Binding Source, ElementName=PART_ImageBackground}"
+                                                   AnimationEnabled="{Binding AnimationEnabled, ElementName=PART_ImageBackground}"
+                                                   IsBlurEnabled="{Binding IsBlurEnabled, ElementName=PART_ImageBackground}"
+                                                   BlurAmount="{Binding BlurAmount, ElementName=PART_ImageBackground}"
+                                                   ImageDarkeningBrush="{Binding ImageDarkeningBrush, ElementName=PART_ImageBackground}" />
                                         <!-- The lowest part fades into the card -->
                                         <Rectangle Height="120" VerticalAlignment="Bottom" Margin="0,0,0,-1">
                                             <Rectangle.Fill>
@@ -210,7 +319,17 @@
                                         </Rectangle>
                                     </Grid>
 
-                                    <StackPanel Grid.Row="1" Margin="32,8,24,32">
+                                    <StackPanel Grid.Row="1">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Margin" Value="0,8,0,8" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, ElementName=MrArtFillOn}" Value="False">
+                                                        <Setter Property="Margin" Value="32,8,24,32" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
                                     <TextBlock Text="{Binding DisplayName}" Style="{DynamicResource TextBlockBaseStyle}"
                                                FontSize="40" FontWeight="Bold" LineHeight="46" LineStackingStrategy="BlockLineHeight"
                                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="138" />
@@ -249,7 +368,7 @@
                                     </Grid>
                                     </StackPanel>
 
-                                    <Border Grid.RowSpan="2" CornerRadius="{DynamicResource MrRadiusLarge}" IsHitTestVisible="False"
+                                    <Border Grid.RowSpan="2" CornerRadius="{DynamicResource MrRadiusLarge}" IsHitTestVisible="False" Style="{StaticResource MrFramedOnly}"
                                             BorderThickness="1" BorderBrush="{DynamicResource MrCardEdgeBrush}" />
                                 </Grid>
 

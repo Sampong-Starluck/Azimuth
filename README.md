@@ -154,7 +154,7 @@ Settings always stays in the sidebar.
 - **Language:** the themes use Playnite's own translations. Only the Fullscreen hints "Select", "Previous game" and "Next game" are always in English.
 - **If Playnite doesn't start properly with the theme:** close Playnite, remove the theme folder and start it again. It goes back to the default theme.
 
-This is an early version (0.1.0). If something looks wrong, please open an issue with a screenshot.
+This is an early version (0.2.0). The [changelog](CHANGELOG.md) lists what changed in each version. If something looks wrong, please open an issue with a screenshot.
 
 ## Files
 

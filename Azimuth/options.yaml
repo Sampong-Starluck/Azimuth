@@ -134,11 +134,13 @@ Presets:
             Type: CornerRadius
             Value: "0"
 # The defaults below are also in Constants.xaml. Keep the two files the same.
+# Keep the on/off defaults as "true", in small letters. Theme Options saves nothing when every option equals its default,
+# so a lone changed option could never go back. Its checkbox writes "True", which counts as different and gets saved.
 Variables:
   MrArtFill:
     Title: Artwork fills the window (dark mode)
     Type: Boolean
-    Default: True
+    Default: "true"
   MrSidebarWidth:
     Title: Sidebar width
     Type: Double
@@ -174,11 +176,11 @@ Variables:
   MrMotion:
     Title: Slide the game panel in and out
     Type: Boolean
-    Default: True
+    Default: "true"
   MrFolderOpen:
     Title: Open the Library folder when Playnite starts
     Type: Boolean
-    Default: True
+    Default: "true"
   MrShowAddGame:
     Title: Show Add Game in the sidebar
     Type: Visibility

@@ -135,15 +135,17 @@ Presets:
             Type: CornerRadius
             Value: "0"
 # The defaults below are also in Constants.xaml. Keep the two files the same.
+# Keep the on/off defaults as "true", in small letters. Theme Options saves nothing when every option equals its default,
+# so a lone changed option could never go back. Its checkbox writes "True", which counts as different and gets saved.
 Variables:
   MrArtFill:
     Title: Artwork fills the screen
     Type: Boolean
-    Default: True
+    Default: "true"
   MrShowGameCard:
     Title: Show the selected game beside the covers
     Type: Boolean
-    Default: True
+    Default: "true"
   MrShowHints:
     Title: Show the button hints at the bottom
     Type: Visibility
@@ -151,4 +153,4 @@ Variables:
   MrMotion:
     Title: Slide panels in
     Type: Boolean
-    Default: True
+    Default: "true"
